@@ -1,0 +1,11 @@
+# backups automáticos do Blender
+*.blend1
+*.blend2
+
+# configurações locais da ferramenta
+.claude/
+
+# sistema
+Thumbs.db
+.DS_Store
+__pycache__/
