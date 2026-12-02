@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101211">
+  <meta name="description" content="Escolha sua jornada em Samurai Zen, nas versões 2D e 3D.">
+  <title>Samurai Zen</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", sans-serif;
+      background: #101211;
+      color: #f4f1e9;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 40px 22px;
+      background:
+        linear-gradient(180deg, rgb(8 11 10 / 35%), #101211 88%),
+        url("jogo-samurai/assets/ceu.png") center 35% / cover fixed;
+    }
+
+    main { width: min(100%, 920px); }
+
+    .intro { text-align: center; margin-bottom: 42px; }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #c6534c;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: clamp(48px, 9vw, 82px);
+      font-weight: 400;
+      letter-spacing: .04em;
+    }
+
+    .intro p:last-child { margin: 14px 0 0; color: #c2c2bb; }
+
+    .modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+    .mode {
+      min-height: 245px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 28px;
+      border: 1px solid #ffffff30;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #10121110 12%, #101211ed 100%);
+      color: inherit;
+      text-decoration: none;
+      transition: border-color .2s, transform .2s;
+    }
+
+    .mode:hover, .mode:focus-visible { border-color: #d15c53; transform: translateY(-3px); }
+    .mode:focus-visible { outline: 2px solid #d15c53; outline-offset: 4px; }
+    .mode h2 { margin: 9px 0 6px; font-family: Georgia, serif; font-size: 32px; font-weight: 400; }
+    .mode p { margin: 0; color: #c2c2bb; line-height: 1.5; }
+    .mode-2d { background-image: linear-gradient(180deg, #10121110 12%, #101211ed 100%), url("jogo-samurai/assets/ilha.png"); background-position: center; background-size: cover; }
+    .mode-3d { background-image: linear-gradient(180deg, #10121110 12%, #101211ed 100%), url("jogo-samurai/assets/ilha.png"); background-position: center; background-size: cover; }
+
+    @media (max-width: 620px) {
+      .intro { margin-bottom: 28px; }
+      .modes { grid-template-columns: 1fr; }
+      .mode { min-height: 205px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <p class="eyebrow">Escolha sua jornada</p>
+      <h1>Samurai Zen</h1>
+      <p>Dois caminhos. A mesma busca pela harmonia.</p>
+    </header>
+
+    <nav class="modes" aria-label="Escolha a versão do jogo">
+      <a class="mode mode-2d" href="jogo-samurai/">
+        <h2>Jogar em 2D</h2>
+        <p>Ação lateral em um cenário de sombras e névoa.</p>
+      </a>
+      <a class="mode mode-3d" href="jogo-samurai-3d/">
+        <h2>Jogar em 3D</h2>
+        <p>Explore a ilha e enfrente o desafio em três dimensões.</p>
+      </a>
+    </nav>
+
+  </main>
+</body>
+</html>
