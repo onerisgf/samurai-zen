@@ -30,8 +30,8 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp index.html _site/
-          cp -R jogo-samurai jogo-samurai-3d _site/
+          cp index.html manifest.webmanifest install.js service-worker.js _site/
+          cp -R icons jogo-samurai jogo-samurai-3d shared _site/
           touch _site/.nojekyll
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v4

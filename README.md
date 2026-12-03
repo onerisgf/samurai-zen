@@ -19,7 +19,9 @@ python -m http.server 8766 --directory jogo-samurai-3d
 ```
 
 Depois, abra `http://localhost:8765` (2D) ou `http://localhost:8766` (3D).
-O 3D carrega o Three.js 0.170.0 do CDN jsDelivr, então precisa de internet.
+O 3D carrega o Three.js 0.170.0 dos arquivos incluídos no projeto.
+
+No Android, abra a página HTTPS do projeto no Chrome e toque em **Instalar jogo**. Se o botão não aparecer, use **⋮ → Adicionar à tela inicial → Instalar app**. O ícone abre a seleção de modos em uma janela própria. O endereço HTTP da rede local serve para jogar pelo navegador. Os modos de jogo precisam de conexão com o servidor.
 
 ## Controles (3D)
 
@@ -32,6 +34,7 @@ O 3D carrega o Three.js 0.170.0 do CDN jsDelivr, então precisa de internet.
 | Alternar câmera (terceira pessoa / lateral) | C ou o botão no canto |
 | Girar a câmera / zoom | arrastar o mouse ou Q/E / roda do mouse |
 | Pausa | P ou ESC |
+| Sentar para meditar / levantar | M |
 | Tela inicial: personagem / arma | 1–3 / 4–5 |
 
 No celular (3D), aparecem dois analógicos: esquerdo para movimento proporcional e direito para girar a câmera. Os botões Atacar, Pular (toque novamente para pulo duplo), Giro, Correr (segurar) e Pausa aceitam uso simultâneo com os analógicos.
@@ -46,6 +49,7 @@ Controles USB ou Bluetooth (3D): pareie/conecte no sistema e pressione um botão
 | Correr | Segurar RB ou clique do analógico esquerdo |
 | Iniciar / continuar | A ou Start |
 | Pausa | Start |
+| Sentar para meditar / levantar | Clique do analógico direito |
 | Personagem na seleção | Direcional cima: Samurai, baixo: Guerreira, Y: Kabuto |
 | Arma na seleção | Direcional esquerda: Katana, direita: Naginata |
 

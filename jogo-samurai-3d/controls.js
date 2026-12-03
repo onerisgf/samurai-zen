@@ -88,7 +88,7 @@ export function createControls({ pressed, state, clearKeyboard }) {
       const buttons = new Set();
       const b = i => !!pad?.buttons[i]?.pressed;
       const playing = state() === 'play';
-      const bindings = playing ? { 0: 'Space', 2: 'KeyJ', 1: 'KeyK', 3: 'KeyC', 4: 'KeyL', 9: 'KeyP' }
+      const bindings = playing ? { 0: 'Space', 2: 'KeyJ', 1: 'KeyK', 3: 'KeyC', 4: 'KeyL', 9: 'KeyP', 11: 'KeyM' }
         : state() === 'pause' ? { 0: 'Enter', 9: 'KeyP' }
         : { 0: 'Enter', 9: 'Enter', 12: 'Digit1', 13: 'Digit2', 3: 'Digit3', 14: 'Digit4', 15: 'Digit5' };
       // Track physical edges even when unfocused or changing screens.
