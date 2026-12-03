@@ -5,79 +5,759 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Samurai Zen 3D</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #070707; overflow: hidden; font-family: Georgia, 'Times New Roman', serif; color: #e6e6ea; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #070707;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #e6e6ea;
+    -webkit-tap-highlight-color: transparent;
+  }
   canvas { display: block; }
   [hidden] { display: none !important; }
-  #hud { position: fixed; inset: 0; pointer-events: none; }
-  .top { position: absolute; top: 18px; left: 22px; right: 22px; display: flex; justify-content: space-between; align-items: flex-start; }
-  .title { letter-spacing: .35em; font-size: 14px; font-weight: 600; opacity: .9; }
-  .hearts { display: flex; gap: 8px; margin-top: 10px; }
-  .hearts i { width: 15px; height: 15px; border-radius: 50%; background: #c3121c; display: block; }
-  .hearts i.off { background: rgba(255,255,255,.13); }
-  .score { text-align: right; font-size: 15px; line-height: 1.6; font-weight: 600; }
-  .spin { margin-top: 6px; font-size: 12px; opacity: .75; }
-  #camBtn { pointer-events: auto; position: absolute; right: 22px; bottom: 22px; background: rgba(10,10,10,.6); color: #eee; border: 1px solid rgba(255,255,255,.25);
-            padding: 10px 16px; font: 600 14px Georgia, serif; border-radius: 3px; cursor: pointer; }
-  #camBtn:hover { background: rgba(40,40,40,.8); }
-  #help { position: absolute; left: 22px; bottom: 22px; font-size: 13px; opacity: .65; line-height: 1.6; }
-  #banner { position: absolute; top: 18%; width: 100%; text-align: center; font-size: 34px; font-weight: 600; letter-spacing: .08em; opacity: 0; transition: opacity .4s; }
-  #banner small { display: block; font-size: 15px; letter-spacing: 0; color: #b0b0b5; margin-top: 8px; font-weight: 400; }
-  #overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
-  #overlay .sun { width: 110px; height: 110px; border-radius: 50%; background: #c3121c; margin-bottom: 26px; }
-  #overlay h1 { font-size: 46px; margin: 0 0 18px; letter-spacing: .04em; }
-  #overlay p { margin: 6px 0; color: #c2c2c7; font-size: 16px; }
-  #overlay .go { margin-top: 22px; font-weight: 600; color: #fff; }
-  #pick { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; }
-  #pick .row { display: flex; gap: 16px; align-items: center; }
-  #pick .row small { width: 92px; text-align: right; color: #9a9aa0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
-  #pick .card { pointer-events: auto; cursor: pointer; width: 210px; padding: 16px 18px; background: rgba(10,10,10,.55); color: #ddd;
-    border: 1px solid rgba(255,255,255,.22); border-radius: 4px; font: 15px Georgia, serif; text-align: left; display: flex; flex-direction: column; gap: 6px; }
-  #pick .card b { font-size: 20px; letter-spacing: .05em; color: #fff; }
-  #pick .card span { color: #a8a8ae; font-size: 13px; }
-  #pick .card.sel { border-color: #c3121c; box-shadow: 0 0 0 1px #c3121c inset; background: rgba(40,8,10,.55); }
-  #pick .card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  @media (max-width: 820px) {
-    #pick { width: calc(100% - 24px); }
-    #pick .row { gap: 8px; }
-    #pick .row small { width: auto; flex: 0 0 76px; }
-    #pick .card { width: auto; flex: 1; min-width: 0; padding: 10px; }
-  }
-  #load { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #050505; font-size: 18px; color: #aaa; }
 
-  #padInfo { position: fixed; top: max(76px, env(safe-area-inset-top)); right: 16px; max-width: 55%; font: 11px sans-serif; color: #bbb; z-index: 2; }
+  /* ============================================================
+     HUD DE JOGO (MOBILE-FIRST)
+     ============================================================ */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+  .top {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+    right: max(14px, env(safe-area-inset-right));
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .title {
+    font-family: Georgia, 'Times New Roman', serif;
+    letter-spacing: .28em;
+    font-size: clamp(12px, 3.2vw, 14px);
+    font-weight: 600;
+    color: #f4f1e9;
+    text-shadow: 0 2px 8px rgba(0,0,0,.85);
+  }
+  .hearts { display: flex; gap: 7px; margin-top: 8px; }
+  .hearts i {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #c3121c;
+    box-shadow: 0 0 8px rgba(195, 18, 28, 0.55);
+    display: block;
+  }
+  .hearts i.off { background: rgba(255,255,255,.15); box-shadow: none; }
+  .score {
+    text-align: right;
+    font-size: clamp(12px, 3.4vw, 15px);
+    line-height: 1.45;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 8px rgba(0,0,0,.85);
+  }
+  .spin {
+    margin-top: 5px;
+    font-size: 11px;
+    color: #b8b9c2;
+    text-shadow: 0 1px 4px rgba(0,0,0,.9);
+  }
+
+  #camBtn, #touchToggle, #gfxBtn {
+    pointer-events: auto;
+    background: rgba(20, 22, 27, 0.86);
+    color: #e6e7ec;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 11px;
+    font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: .03em;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,.45);
+    transition: transform .12s, border-color .15s, background .15s;
+  }
+  #camBtn:hover, #touchToggle:hover, #gfxBtn:hover { background: rgba(36, 39, 48, 0.94); border-color: rgba(255,255,255,.35); }
+  #camBtn:active, #touchToggle:active, #gfxBtn:active { transform: scale(0.96); }
+
+  #camBtn {
+    position: absolute;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: 20px;
+  }
+  #touchToggle {
+    position: fixed;
+    left: max(14px, env(safe-area-inset-left));
+    top: max(76px, calc(env(safe-area-inset-top) + 64px));
+    z-index: 5;
+  }
+  #gfxBtn {
+    position: fixed;
+    left: max(112px, calc(env(safe-area-inset-left) + 110px));
+    top: max(76px, calc(env(safe-area-inset-top) + 64px));
+    z-index: 5;
+  }
+  #help {
+    position: absolute;
+    left: 22px;
+    bottom: 20px;
+    right: 240px;
+    font-size: 12px;
+    color: rgba(230,230,234,.65);
+    line-height: 1.5;
+  }
+  #banner {
+    position: absolute;
+    top: 15%;
+    width: 100%;
+    padding: 0 16px;
+    text-align: center;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(24px, 6vw, 34px);
+    font-weight: 600;
+    letter-spacing: .08em;
+    opacity: 0;
+    transition: opacity .4s;
+    text-shadow: 0 4px 18px rgba(0,0,0,.9);
+  }
+  #banner small {
+    display: block;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: clamp(13px, 3.4vw, 15px);
+    letter-spacing: 0;
+    color: #c4c5ce;
+    margin-top: 6px;
+    font-weight: 400;
+  }
+
+  #padInfo {
+    position: fixed;
+    top: max(68px, calc(env(safe-area-inset-top) + 54px));
+    right: max(14px, env(safe-area-inset-right));
+    max-width: 52%;
+    font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #9b9ca6;
+    text-align: right;
+    z-index: 2;
+    pointer-events: auto;
+  }
   #padStatus { display: block; }
-  #padProfile { max-width: 100%; background: #222; color: white; }
-  #touchControls { display: none; z-index: 3; position: fixed; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
-  .stick, .touch-actions button { pointer-events: auto; touch-action: none; color: #fff; background: #1119; border: 1px solid #ffffff60; }
-  .stick { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); width: clamp(94px, 22vw, 130px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
-  .stick span { position: absolute; top: -22px; font: 11px sans-serif; letter-spacing: .08em; }
-  .stick i { width: 42%; height: 42%; background: #ddd6; border: 1px solid #fff9; border-radius: 50%; pointer-events: none; }
-  #moveStick { left: max(18px, env(safe-area-inset-left)); }
-  #lookStick { right: max(18px, env(safe-area-inset-right)); }
-  .touch-actions { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(184px, calc(env(safe-area-inset-bottom) + 160px)); display: grid; grid-template-columns: repeat(2, 62px); gap: 8px; }
-  .touch-actions button { min-height: 48px; border-radius: 16px; font: bold 12px sans-serif; }
-  .touch-actions button.held { background: #9d1724bb; }
-  #touchToggle { position: fixed; left: max(18px, env(safe-area-inset-left)); top: 110px; z-index: 6; padding: 9px 12px; border: 1px solid #ffffff60; border-radius: 6px; background: #111c; color: white; }
+  #padProfile {
+    margin-top: 4px;
+    max-width: 100%;
+    background: #1b1c21;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+
+  /* Esconde controles flutuantes de HUD quando o menu overlay está aberto */
+  body:not([data-state="play"]) #touchToggle,
+  body:not([data-state="play"]) #gfxBtn,
+  body:not([data-state="play"]) #padInfo,
+  body:not([data-state="play"]) #camBtn,
+  body:not([data-state="play"]) #help,
+  body:not([data-state="play"]) #hud .top {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ============================================================
+     PAINEL DE AJUSTES VISUAIS (4 RANGE SLIDERS)
+     ============================================================ */
+  #gfxPanel {
+    position: fixed;
+    z-index: 26;
+    left: 50%;
+    top: max(14px, env(safe-area-inset-top));
+    transform: translateX(-50%);
+    width: min(calc(100vw - 24px), 390px);
+    background: linear-gradient(180deg, rgba(24, 26, 33, 0.97) 0%, rgba(14, 15, 20, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 14px 16px 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.82);
+    color: #eceef4;
+    pointer-events: auto;
+  }
+  .gfx-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .gfx-head h2 {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: #f4f2eb;
+  }
+  .gfx-close {
+    background: rgba(255, 255, 255, 0.08);
+    color: #e6e7ec;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    cursor: pointer;
+  }
+  .gfx-close:hover { background: rgba(255, 255, 255, 0.16); }
+  .gfx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .gfx-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .gfx-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12px;
+    font-weight: 600;
+    color: #dcdfe8;
+  }
+  .gfx-label small {
+    font-size: 11px;
+    font-weight: 700;
+    color: #e45b63;
+    font-variant-numeric: tabular-nums;
+  }
+  .gfx-item input[type="range"] {
+    width: 100%;
+    height: 6px;
+    margin: 0;
+    accent-color: #d62834;
+    cursor: pointer;
+  }
+  /* ============================================================
+     MENU OVERLAY (ESTILO REFERÊNCIA ANEXO 2 — PEDRA FLUTUANTE VISÍVEL AO FUNDO)
+     ============================================================ */
+  #overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: radial-gradient(circle at 60% 48%, rgba(10, 11, 14, 0.08) 0%, rgba(7, 8, 10, 0.35) 58%, rgba(4, 5, 7, 0.65) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    overflow-y: auto;
+    pointer-events: auto;
+  }
+  .menu-shell {
+    position: relative;
+    width: min(100%, 460px);
+    min-height: min(100%, 760px);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4px 2px 2px;
+    margin: 0 auto;
+  }
+  .menu-header {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 2px;
+  }
+  .gfx-menu-btn {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    pointer-events: auto;
+    background: rgba(24, 26, 32, 0.88);
+    color: #f0f2f8;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 8px 16px;
+    font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .gfx-menu-btn:hover { background: rgba(38, 41, 50, 0.94); border-color: rgba(255, 255, 255, 0.32); }
+  .gfx-menu-btn:active { transform: scale(0.96); }
+
+  #overlay .sun {
+    width: clamp(54px, 14vw, 66px);
+    height: clamp(54px, 14vw, 66px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 32%, #ef2935 0%, #c1121c 68%, #820a11 100%);
+    box-shadow: 0 0 32px rgba(212, 25, 36, 0.52);
+    margin: 2px 0 10px;
+    flex-shrink: 0;
+  }
+  #overlay h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(26px, 7vw, 35px);
+    font-weight: 400;
+    margin: 0;
+    letter-spacing: .07em;
+    color: #f7f4ec;
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.92), 0 1px 3px rgba(0, 0, 0, 0.95);
+  }
+  .stage-pill {
+    margin-top: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: rgba(226, 228, 236, 0.78);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  }
+  #ovPrompt {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #f0c2c5;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  }
+  #ovPrompt:empty { display: none; }
+
+  #pick {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 12px 0 14px;
+    pointer-events: none;
+  }
+  #pick .row {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #pick .row small {
+    color: #b4b7c4;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    text-align: left;
+    padding-left: 2px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  }
+  /* Coluna esquerda para Personagem, deixando a direita livre para ver a pedra flutuante e o personagem */
+  #pick .row-chars {
+    width: min(44%, 172px);
+    align-self: flex-start;
+  }
+  #pick .row-chars .cards-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  /* Linha inferior à direita/centro para Arma, igual ao Anexo 2 */
+  #pick .row-weapons {
+    width: min(74%, 312px);
+    align-self: flex-end;
+    margin-top: auto;
+  }
+  #pick .row-weapons .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #pick .card {
+    pointer-events: auto;
+    cursor: pointer;
+    width: 100%;
+    min-height: 66px;
+    padding: 10px 10px;
+    background: rgba(16, 18, 23, 0.56);
+    color: #e8eaf0;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-radius: 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    transition: transform .12s, border-color .15s, background .15s, box-shadow .15s;
+  }
+  #pick .card:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+    background: rgba(26, 29, 36, 0.74);
+  }
+  #pick .card:active { transform: scale(0.97); }
+  #pick .card b {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(16px, 4.3vw, 19px);
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  }
+  #pick .card span {
+    color: #c2c5d0;
+    font-size: clamp(11px, 2.9vw, 12.5px);
+    line-height: 1.2;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+  #pick .card.sel {
+    border-color: #e22935;
+    box-shadow: 0 0 0 1px #e22935 inset, 0 8px 24px rgba(205, 20, 32, 0.42);
+    background: linear-gradient(180deg, rgba(62, 11, 16, 0.88) 0%, rgba(36, 7, 10, 0.92) 100%);
+  }
+  #pick .card.sel b { color: #fff; }
+  #pick .card.sel span { color: #efd6d8; }
+  #pick .card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .menu-footer {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  #overlay .go {
+    pointer-events: auto;
+    cursor: pointer;
+    width: 100%;
+    min-height: 54px;
+    margin: 0;
+    padding: 13px 18px;
+    border-radius: 13px;
+    background: linear-gradient(180deg, #cf1b26 0%, #a51019 100%);
+    border: 1.5px solid rgba(255, 110, 118, 0.45);
+    box-shadow: 0 10px 28px rgba(185, 16, 26, 0.52);
+    font: 800 clamp(14px, 3.9vw, 16px)/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .12s, filter .15s, opacity .15s;
+  }
+  #overlay .go:hover { filter: brightness(1.08); }
+  #overlay .go:active { transform: scale(0.98); }
+  .back-link {
+    pointer-events: auto;
+    color: #c8cbd6;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 10px;
+    background: rgba(24, 26, 32, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .back-link:hover { color: #fff; background: rgba(36, 39, 48, 0.94); border-color: rgba(255, 255, 255, 0.28); }
+  .menu-hints {
+    display: none;
+  }
+  body[data-state="pause"] .menu-hints,
+  body[data-state="over"] .menu-hints {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(14, 15, 19, 0.78);
+  }
+  #overlay p:not(.go) {
+    margin: 0;
+    color: #c6c8d2;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  #overlay p:empty { display: none; }
+
+  #load {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #050505;
+    font-family: Georgia, serif;
+    font-size: 18px;
+    color: #aaa;
+  }
+
+  /* ============================================================
+     CONTROLE PORTÁTIL DARK (ESTILO POCKET PRETO / GRAFITE)
+     ============================================================ */
+  #touchControls {
+    display: none;
+    z-index: 4;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: clamp(236px, 34vh, 268px);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    background: linear-gradient(180deg, rgba(18, 19, 23, 0.0) 0%, rgba(22, 23, 28, 0.78) 16%, rgba(27, 29, 35, 0.95) 100%);
+  }
+
+  /* 3 Botões Centrais Superiores (Select/Cam, Run, Start/Pausa) */
+  .deck-sys-row {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 2;
+  }
+  .sys-btn {
+    pointer-events: auto;
+    touch-action: none;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #2c2e36 0%, #1b1d22 100%);
+    border: 1.5px solid #101115;
+    box-shadow: 0 2px 5px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.12);
+    color: #d0d3dd;
+    font: 700 9px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: .05em;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .sys-btn.held, .sys-btn:active {
+    background: #17181c;
+    color: #fff;
+    border-color: #d62834;
+    transform: translateY(1px);
+  }
+
+  /* D-Pad em Cruz à Esquerda */
+  .dpad {
+    position: absolute;
+    left: max(18px, calc(env(safe-area-inset-left) + 14px));
+    top: 24px;
+    width: clamp(106px, 27.5vw, 122px);
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+  .dpad::before, .dpad::after {
+    content: "";
+    position: absolute;
+    background: linear-gradient(180deg, #272930 0%, #1b1c22 100%);
+    border: 2px solid #111215;
+    box-shadow: 0 5px 12px rgba(0,0,0,.65), inset 0 1px 1px rgba(255,255,255,.1);
+    border-radius: 7px;
+  }
+  /* Braço vertical da cruz */
+  .dpad::before {
+    left: 33.33%;
+    top: 2%;
+    width: 33.33%;
+    height: 96%;
+  }
+  /* Braço horizontal da cruz */
+  .dpad::after {
+    top: 33.33%;
+    left: 2%;
+    width: 96%;
+    height: 33.33%;
+  }
+  .dpad-center {
+    position: absolute;
+    left: 34.5%;
+    top: 34.5%;
+    width: 31%;
+    height: 31%;
+    background: #212329;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+  }
+  .dpad-center::after {
+    content: "";
+    width: 62%;
+    height: 62%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 60% 60%, #262830 0%, #16171c 100%);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.7);
+  }
+  .dpad-btn {
+    pointer-events: auto;
+    touch-action: none;
+    position: absolute;
+    z-index: 2;
+    background: transparent;
+    border: none;
+    color: rgba(235, 237, 244, 0.55);
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+  }
+  .dpad-btn.up    { left: 31%; top: 0; width: 38%; height: 38%; align-items: flex-start; padding-top: 8px; }
+  .dpad-btn.down  { left: 31%; bottom: 0; width: 38%; height: 38%; align-items: flex-end; padding-bottom: 8px; }
+  .dpad-btn.left  { left: 0; top: 31%; width: 38%; height: 38%; justify-content: flex-start; padding-left: 8px; }
+  .dpad-btn.right { right: 0; top: 31%; width: 38%; height: 38%; justify-content: flex-end; padding-right: 8px; }
+  .dpad-btn.held {
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(255,255,255,.85);
+  }
+
+  /* Botões X / Y / A / B em Diamante à Direita (Temática Dark do Console da Direita) */
+  .touch-actions {
+    position: absolute;
+    right: max(18px, calc(env(safe-area-inset-right) + 14px));
+    top: 20px;
+    width: clamp(116px, 29.5vw, 130px);
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+  .touch-actions .face-btn {
+    pointer-events: auto;
+    touch-action: none;
+    position: absolute;
+    width: clamp(41px, 10.6vw, 46px);
+    height: clamp(41px, 10.6vw, 46px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 28%, #383b44 0%, #22242a 58%, #16171c 100%);
+    border: 2px solid #101114;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.16);
+    color: #f4f5f8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .touch-actions .face-btn b {
+    font: 700 clamp(14px, 3.8vw, 16px)/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: .01em;
+    color: #ffffff;
+  }
+  .touch-actions .face-btn small {
+    font: 700 7px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: rgba(220, 223, 232, 0.65);
+    margin-top: 1px;
+  }
+  /* Posições em diamante: X topo, Y esquerda, A direita, B baixo */
+  .touch-actions .btn-x { top: 0; left: 50%; transform: translateX(-50%); }
+  .touch-actions .btn-y { top: 50%; left: 0; transform: translateY(-50%); }
+  .touch-actions .btn-a { top: 50%; right: 0; transform: translateY(-50%); }
+  .touch-actions .btn-b { bottom: 0; left: 50%; transform: translateX(-50%); }
+
+  .touch-actions .btn-x.held { transform: translateX(-50%) scale(0.93); }
+  .touch-actions .btn-y.held { transform: translateY(-50%) scale(0.93); }
+  .touch-actions .btn-a.held { transform: translateY(-50%) scale(0.93); }
+  .touch-actions .btn-b.held { transform: translateX(-50%) scale(0.93); }
+  .touch-actions .face-btn.held {
+    background: radial-gradient(circle at 40% 35%, #4a1820 0%, #2a1014 70%, #190b0d 100%);
+    border-color: #e02836;
+    box-shadow: 0 2px 6px rgba(0,0,0,.8), 0 0 12px rgba(224, 40, 54, 0.45);
+  }
+
+  /* Dois Analógicos Inferiores Lado a Lado com Anel Branco (Igual ao Console da Direita) */
+  .stick {
+    pointer-events: auto;
+    touch-action: none;
+    position: absolute;
+    bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
+    width: clamp(78px, 20.5vw, 90px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #121317 0%, #0b0c0e 100%);
+    border: 2.5px solid #e6e8ef;
+    box-shadow:
+      0 0 0 5px #1c1e24,
+      0 7px 16px rgba(0, 0, 0, 0.78),
+      inset 0 4px 10px rgba(0, 0, 0, 0.85);
+    display: grid;
+    place-items: center;
+  }
+  .stick span {
+    position: absolute;
+    bottom: -16px;
+    font: 700 8px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: .14em;
+    color: rgba(220, 223, 232, 0.52);
+    pointer-events: none;
+  }
+  .stick i {
+    width: 60%;
+    height: 60%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, #343740 0%, #212329 62%, #16181c 100%);
+    border: 2px solid #2e313a;
+    box-shadow:
+      0 4px 8px rgba(0, 0, 0, 0.75),
+      inset 0 2px 3px rgba(255, 255, 255, 0.12),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    display: block;
+  }
+  #moveStick { left: calc(50% - clamp(96px, 25.5vw, 114px)); }
+  #lookStick { right: calc(50% - clamp(96px, 25.5vw, 114px)); }
+
   html.touch-mode #touchControls:not([hidden]) { display: block; }
   html.touch-mode #help { display: none; }
-  html.touch-mode #camBtn { bottom: auto; top: 110px; right: 14px; padding: 8px; font-size: 12px; }
-  #overlay { z-index: 4; }
-  #load { z-index: 7; }
+  html.touch-mode #padInfo { display: none; }
+  html.touch-mode #camBtn {
+    bottom: auto;
+    top: max(76px, calc(env(safe-area-inset-top) + 64px));
+    right: max(14px, env(safe-area-inset-right));
+  }
+
+  /* Ajuste para telas horizontais (landscape) mantendo o mesmo tema dark */
+  @media (orientation: landscape) and (max-height: 540px) {
+    #touchControls {
+      height: 210px;
+      background: none;
+    }
+    .dpad { left: max(18px, env(safe-area-inset-left)); top: 8px; width: 100px; }
+    .touch-actions { right: max(18px, env(safe-area-inset-right)); top: 4px; width: 108px; }
+    .touch-actions .face-btn { width: 38px; height: 38px; }
+    #moveStick { left: max(134px, calc(env(safe-area-inset-left) + 128px)); bottom: 16px; width: 78px; }
+    #lookStick { right: max(134px, calc(env(safe-area-inset-right) + 128px)); bottom: 16px; width: 78px; }
+    .deck-sys-row { top: auto; bottom: 18px; }
+  }
+
   @media (any-pointer: coarse), (max-width: 820px) {
     #help { display: none; }
-    #camBtn { bottom: auto; top: 110px; right: 14px; padding: 8px; font-size: 12px; }
-    #overlay { overflow-y: auto; justify-content: safe center; padding: 12px; box-sizing: border-box; }
-    #overlay .sun { width: 44px; height: 44px; margin-bottom: 10px; flex-shrink: 0; }
-    #overlay h1 { font-size: 26px; margin-bottom: 8px; }
-    #overlay p { font-size: 12px; }
-    #pick { margin-top: 8px; }
-    #pick .card b { font-size: 15px; }
-    #pick .card span { font-size: 11px; }
-    #padInfo { top: 82px; }
+    #camBtn {
+      bottom: auto;
+      top: max(76px, calc(env(safe-area-inset-top) + 64px));
+      right: max(14px, env(safe-area-inset-right));
+    }
   }
 </style>
 </head>
-<body>
+<body data-state="title">
 <div id="load">carregando o cenário… <span id="pct">0%</span></div>
 <div id="hud" hidden>
   <div class="top">
@@ -85,34 +765,102 @@
     <div class="score"><div id="score">PONTOS 000000</div><div id="wave">ONDA 0</div></div>
   </div>
   <div id="banner"></div>
-  <div id="help">WASD andar · SHIFT correr · ESPAÇO pular (2x no ar = pulo duplo) · J combo (3 golpes) · K giro · arraste o mouse para girar a câmera · roda do mouse aproxima · P pausa</div>
+  <div id="help">WASD andar · SHIFT correr · ESPAÇO pular (2x pulo duplo) · J combo · K giro · L esquiva · arraste o mouse para girar a câmera · P pausa</div>
   <button id="camBtn">Câmera: terceira pessoa (C)</button>
 </div>
 <div id="padInfo"><span id="padStatus"></span><select id="padProfile" aria-label="Perfil do controle genérico" hidden><option value="standard">Genérico: câmera nos eixos 3/4</option><option value="alternate">Genérico: câmera nos eixos 3/6</option></select></div>
 <button id="touchToggle" type="button" aria-pressed="false">Toque: ativar</button>
+<button id="gfxBtn" type="button" aria-expanded="false" aria-controls="gfxPanel">Ajustes</button>
+
+<section id="gfxPanel" hidden aria-label="Ajustes gráficos e efeitos">
+  <div class="gfx-head">
+    <h2>Gráficos e Efeitos</h2>
+    <button type="button" class="gfx-close" id="gfxClose">Fechar</button>
+  </div>
+  <div class="gfx-list">
+    <label class="gfx-item" for="rngGraphics">
+      <span class="gfx-label"><span>Qualidade gráfica</span><small id="valGraphics">75%</small></span>
+      <input id="rngGraphics" type="range" min="0" max="100" step="1" value="75">
+    </label>
+    <label class="gfx-item" for="rngLighting">
+      <span class="gfx-label"><span>Iluminação do ambiente</span><small id="valLighting">0%</small></span>
+      <input id="rngLighting" type="range" min="0" max="100" step="1" value="0">
+    </label>
+    <label class="gfx-item" for="rngEffects">
+      <span class="gfx-label"><span>Efeitos, habilidades e rastro</span><small id="valEffects">75%</small></span>
+      <input id="rngEffects" type="range" min="0" max="100" step="1" value="75">
+    </label>
+    <label class="gfx-item" for="rngFireflies">
+      <span class="gfx-label"><span>Lantejoulas brancas no ar</span><small id="valFireflies">45%</small></span>
+      <input id="rngFireflies" type="range" min="0" max="100" step="1" value="45">
+    </label>
+  </div>
+</section>
+
 <div id="touchControls" hidden aria-label="Controles por toque">
+  <div class="deck-sys-row" aria-label="Botões de sistema">
+    <button type="button" class="sys-btn" data-action="KeyC" aria-label="Alternar câmera">▢ CAM</button>
+    <button type="button" class="sys-btn" data-action="ShiftLeft" aria-label="Correr">G CORRER</button>
+    <button type="button" class="sys-btn" data-action="KeyP" aria-label="Pausa">▷ PAUSA</button>
+  </div>
+
+  <div class="dpad" aria-label="Direcional em cruz">
+    <button type="button" class="dpad-btn up" data-action="ArrowUp" aria-label="Mover para cima">▲</button>
+    <button type="button" class="dpad-btn left" data-action="ArrowLeft" aria-label="Mover para esquerda">◀</button>
+    <div class="dpad-center" aria-hidden="true"></div>
+    <button type="button" class="dpad-btn right" data-action="ArrowRight" aria-label="Mover para direita">▶</button>
+    <button type="button" class="dpad-btn down" data-action="ArrowDown" aria-label="Mover para baixo">▼</button>
+  </div>
+
+  <div class="touch-actions" aria-label="Botões de ação X Y A B">
+    <button type="button" class="face-btn btn-x" data-action="KeyJ" aria-label="X Atacar"><b>X</b><small>Atacar</small></button>
+    <button type="button" class="face-btn btn-y" data-action="KeyK" aria-label="Y Giro"><b>Y</b><small>Giro</small></button>
+    <button type="button" class="face-btn btn-a" data-action="KeyL" aria-label="A Esquiva"><b>A</b><small>Esquiva</small></button>
+    <button type="button" class="face-btn btn-b" data-action="Space" aria-label="B Pular"><b>B</b><small>Pular</small></button>
+  </div>
+
   <div class="stick" id="moveStick" data-stick="move" aria-label="Analógico de movimento"><span>MOVER</span><i></i></div>
   <div class="stick" id="lookStick" data-stick="look" aria-label="Analógico da câmera"><span>CÂMERA</span><i></i></div>
-  <div class="touch-actions"><button data-action="KeyJ">Atacar</button><button data-action="Space">Pular</button><button data-action="KeyK">Giro</button><button data-action="ShiftLeft">Correr</button><button data-action="KeyP">Pausa</button></div>
 </div>
+
 <div id="overlay" hidden>
-  <div class="sun"></div>
-  <h1 id="ovTitle">SAMURAI ZEN 3D</h1>
-  <p id="ovL1">WASD andar · SHIFT correr · ESPAÇO pular</p>
-  <p id="ovL2">J combo: corte vertical → corte horizontal → estocada · K corte giratório</p>
-  <p id="ovL3">C alterna entre câmera em terceira pessoa e lateral</p>
-  <div id="pick">
-    <div class="row"><small>Personagem</small>
-      <button class="card" data-char="samurai"><b>Samurai</b><span>firme · tecla 1</span></button>
-      <button class="card" data-char="guerreira"><b>Guerreira</b><span>ágil e mais rápida · tecla 2</span></button>
-      <button class="card" data-char="kabuto"><b>Kabuto</b><span>armadura e naginata · tecla 3</span></button>
+  <div class="menu-shell">
+    <header class="menu-header">
+      <button type="button" class="gfx-menu-btn" id="menuGfxBtn">Ajustes</button>
+      <div class="sun"></div>
+      <h1 id="ovTitle">SAMURAI ZEN</h1>
+      <div class="stage-pill" id="stageLabel">Cenário: Ilha da Lua e Bonsai</div>
+      <p id="ovPrompt"></p>
+    </header>
+
+    <div id="pick">
+      <div class="row row-chars">
+        <small>Personagem</small>
+        <div class="cards-grid">
+          <button type="button" class="card" data-char="samurai"><b>Samurai</b><span>Equilibrado · 1</span></button>
+          <button type="button" class="card" data-char="guerreira"><b>Guerreira</b><span>Ágil e veloz · 2</span></button>
+          <button type="button" class="card" data-char="kabuto"><b>Kabuto</b><span>Armadura · 3</span></button>
+        </div>
+      </div>
+      <div class="row row-weapons">
+        <small>Arma</small>
+        <div class="cards-grid">
+          <button type="button" class="card" data-weapon="katana"><b>Katana</b><span>Curta e precisa · 4</span></button>
+          <button type="button" class="card" data-weapon="naginata"><b>Naginata</b><span>Alcance longo · 5</span></button>
+        </div>
+      </div>
     </div>
-    <div class="row"><small>Arma</small>
-      <button class="card" data-weapon="katana"><b>Katana</b><span>curta e precisa · tecla 4</span></button>
-      <button class="card" data-weapon="naginata"><b>Naginata</b><span>alcance longo · tecla 5</span></button>
-    </div>
+
+    <footer class="menu-footer">
+      <div class="menu-hints">
+        <p id="ovL1"></p>
+        <p id="ovL2"></p>
+        <p id="ovL3"></p>
+      </div>
+      <button type="button" class="go" id="ovGo" data-start="true">TOQUE PARA INICIAR JORNADA</button>
+      <a class="back-link" href="../" onclick="event.stopPropagation()">← Modos 2D / 3D</a>
+    </footer>
   </div>
-  <p class="go" id="ovGo">Clique ou pressione ENTER para começar</p>
 </div>
 
 <script type="importmap">
@@ -122,7 +870,8 @@
 } }
 </script>
 <script type="module">
-import { createControls } from "./controls.js?v=2";
+import { createControls } from "./controls.js?v=3";
+import { loadVisualSettings, saveVisualSettings, compute3DVisualParams } from "../shared/visual-settings.js?v=1";
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -132,16 +881,23 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 //  BASE
 // ============================================================
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+const glCtx = renderer.getContext();
+const glDbg = glCtx?.getExtension('WEBGL_debug_renderer_info');
+const glRendererStr = glDbg ? String(glCtx.getParameter(glDbg.UNMASKED_RENDERER_WEBGL)) : '';
+const isSoftwareGl = /SwiftShader|llvmpipe|Software/i.test(glRendererStr);
+let visualSettings = loadVisualSettings();
+let visualParams = compute3DVisualParams(visualSettings, Math.min(devicePixelRatio || 1, 1.75));
+
+renderer.setPixelRatio(isSoftwareGl ? 1 : visualParams.pixelRatio);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = visualParams.exposure;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const FOG = new THREE.Color(0x121214);
 scene.background = new THREE.Color(0x0c0c0d);
-scene.fog = new THREE.FogExp2(FOG, 0.016);
+scene.fog = new THREE.FogExp2(FOG, visualParams.fogDensity);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 900);
 addEventListener('resize', () => {
@@ -154,6 +910,92 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+
+// Texturas procedurais para efeitos (elimina quadrados sólidos nos sprites e partículas)
+function makeCanvasTex(size, drawFn) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = size;
+  const ctx = cv.getContext('2d');
+  drawFn(ctx, size);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  return tex;
+}
+
+const FX_TEX = {
+  eye: makeCanvasTex(64, (c, s) => {
+    const h = s / 2;
+    const g = c.createRadialGradient(h, h, 1, h, h, h * 0.92);
+    g.addColorStop(0, 'rgba(255,235,235,1)');
+    g.addColorStop(0.28, 'rgba(255,48,58,0.95)');
+    g.addColorStop(0.62, 'rgba(220,18,32,0.35)');
+    g.addColorStop(1, 'rgba(180,0,15,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, s, s);
+  }),
+  warn: makeCanvasTex(128, (c, s) => {
+    const h = s / 2;
+    const g = c.createRadialGradient(h, h, 2, h, h, h * 0.88);
+    g.addColorStop(0, 'rgba(255,245,245,0.95)');
+    g.addColorStop(0.2, 'rgba(255,42,56,0.85)');
+    g.addColorStop(0.55, 'rgba(220,18,32,0.22)');
+    g.addColorStop(1, 'rgba(180,0,15,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, s, s);
+    // Estrela de brilho de 4 pontas (sem bordas quadradas)
+    c.save();
+    c.translate(h, h);
+    for (let i = 0; i < 2; i++) {
+      c.save();
+      c.rotate(i * Math.PI / 2);
+      const sg = c.createLinearGradient(-h * 0.85, 0, h * 0.85, 0);
+      sg.addColorStop(0, 'rgba(255,30,45,0)');
+      sg.addColorStop(0.42, 'rgba(255,90,98,0.75)');
+      sg.addColorStop(0.5, 'rgba(255,255,255,1)');
+      sg.addColorStop(0.58, 'rgba(255,90,98,0.75)');
+      sg.addColorStop(1, 'rgba(255,30,45,0)');
+      c.fillStyle = sg;
+      c.beginPath();
+      c.ellipse(0, 0, h * 0.84, s * 0.032, 0, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+    c.strokeStyle = 'rgba(255,90,100,0.42)';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.arc(0, 0, h * 0.42, 0, Math.PI * 2);
+    c.stroke();
+    c.restore();
+  }),
+  softDot: makeCanvasTex(64, (c, s) => {
+    const h = s / 2;
+    const g = c.createRadialGradient(h, h, 0, h, h, h * 0.9);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.45, 'rgba(235,238,245,0.65)');
+    g.addColorStop(1, 'rgba(235,238,245,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, s, s);
+  }),
+  firefly: makeCanvasTex(64, (c, s) => {
+    const h = s / 2;
+    const g = c.createRadialGradient(h, h, 0.5, h, h, h * 0.92);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.24, 'rgba(248,251,255,0.92)');
+    g.addColorStop(0.55, 'rgba(215,230,255,0.28)');
+    g.addColorStop(1, 'rgba(215,230,255,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, s, s);
+    c.save();
+    c.translate(h, h);
+    c.fillStyle = 'rgba(255,255,255,0.85)';
+    c.beginPath(); c.ellipse(0, 0, h * 0.62, 1.3, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(0, 0, 1.3, h * 0.62, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }),
+};
 
 // ============================================================
 //  CARREGAMENTO
@@ -177,42 +1019,50 @@ manager.onLoad = start;
 //  CENÁRIO
 // ============================================================
 const MOON_DIR = new THREE.Vector3(-0.12, 0.2, -1).normalize();
-let water, ripples = [], cubes = [], ash;
+let water, ripples = [], cubes = [], ash, fireflies, fireflyMat, fireflyData = [];
+let hemiLight, keyLight, rimLight, fillLight, skyMat, capTopMat, moonMat, moonGlow;
+const rimUniforms = [];
 const ISLAND = { x: 0, z: -26, r: 7 };
 
 function buildWorld() {
-  // luzes
-  scene.add(new THREE.HemisphereLight(0x9a9aa2, 0x050505, 0.55));
-  const key = new THREE.DirectionalLight(0xdedee8, 1.7); key.position.set(-30, 40, 18); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xd0d0dc, 1.9); rim.position.copy(MOON_DIR).multiplyScalar(80); scene.add(rim);
+  // luzes (referências guardadas para o controle deslizante de iluminação)
+  hemiLight = new THREE.HemisphereLight(0x9a9aa2, 0x050505, visualParams.hemiIntensity);
+  scene.add(hemiLight);
+  keyLight = new THREE.DirectionalLight(0xdedee8, visualParams.keyIntensity); keyLight.position.set(-30, 40, 18); scene.add(keyLight);
+  rimLight = new THREE.DirectionalLight(0xd0d0dc, visualParams.rimIntensity); rimLight.position.copy(MOON_DIR).multiplyScalar(80); scene.add(rimLight);
+  fillLight = new THREE.DirectionalLight(0xbcc6d8, visualParams.fillIntensity); fillLight.position.set(28, 22, -18); scene.add(fillLight);
 
   // céu cilíndrico com as nuvens renderizadas no Blender
   A.ceu.colorSpace = THREE.SRGBColorSpace;
   A.ceu.wrapS = THREE.MirroredRepeatWrapping; A.ceu.repeat.set(3, 1);
-  const sky = new THREE.Mesh(new THREE.CylinderGeometry(300, 300, 260, 48, 1, true),
-    new THREE.MeshBasicMaterial({ map: A.ceu, side: THREE.BackSide, fog: false }));
+  skyMat = new THREE.MeshBasicMaterial({ map: A.ceu, side: THREE.BackSide, fog: false, color: new THREE.Color(1, 1, 1) });
+  const sky = new THREE.Mesh(new THREE.CylinderGeometry(300, 300, 260, 48, 1, true), skyMat);
   sky.position.y = 70; scene.add(sky);
-  const capTop = new THREE.Mesh(new THREE.CircleGeometry(300, 48), new THREE.MeshBasicMaterial({ color: 0x080808, side: THREE.DoubleSide, fog: false }));
+  capTopMat = new THREE.MeshBasicMaterial({ color: 0x080808, side: THREE.DoubleSide, fog: false });
+  const capTop = new THREE.Mesh(new THREE.CircleGeometry(300, 48), capTopMat);
   capTop.rotation.x = Math.PI / 2; capTop.position.y = 200; scene.add(capTop);
 
   // lua + brilho
   A.lua.colorSpace = THREE.SRGBColorSpace;
-  const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: A.lua, fog: false, depthWrite: false }));
+  moonMat = new THREE.SpriteMaterial({ map: A.lua, fog: false, depthWrite: false });
+  const moon = new THREE.Sprite(moonMat);
   moon.position.copy(MOON_DIR).multiplyScalar(240); moon.scale.set(78, 78, 1); moon.material.color.setScalar(0.8); scene.add(moon);
   const gc = document.createElement('canvas'); gc.width = gc.height = 256; const g = gc.getContext('2d');
   const rg = g.createRadialGradient(128, 128, 40, 128, 128, 128); rg.addColorStop(0, 'rgba(210,210,220,0.35)'); rg.addColorStop(1, 'rgba(210,210,220,0)');
   g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), fog: false, depthWrite: false, blending: THREE.AdditiveBlending }));
-  glow.position.copy(moon.position).multiplyScalar(1.01); glow.scale.set(170, 170, 1); scene.add(glow);
-  glow.layers.set(1); camera.layers.enable(1); // o brilho não entra no reflexo da água
+  moonGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), fog: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  moonGlow.position.copy(moon.position).multiplyScalar(1.01); moonGlow.scale.set(170, 170, 1); scene.add(moonGlow);
+  moonGlow.layers.set(1); camera.layers.enable(1); // o brilho não entra no reflexo da água
 
   // água espelhada com ondulação e névoa
   const WaterShader = {
     uniforms: { color: { value: new THREE.Color(0x0b0b0c) }, tDiffuse: { value: null }, textureMatrix: { value: null },
-                time: { value: 0 }, fogColor: { value: FOG }, fogDensity: { value: 0.016 } },
+                time: { value: 0 }, fogColor: { value: FOG }, fogDensity: { value: visualParams.fogDensity },
+                reflGain: { value: visualParams.waterReflection }, shimmerGain: { value: visualParams.waterShimmer } },
     vertexShader: `uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW;
       void main(){ vUv = textureMatrix * vec4(position,1.0); vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `uniform vec3 color; uniform sampler2D tDiffuse; uniform float time; uniform vec3 fogColor; uniform float fogDensity;
+      uniform float reflGain; uniform float shimmerGain;
       varying vec4 vUv; varying vec3 vW;
       void main(){
         float n = sin(vW.x*1.1+time*1.1)*0.5 + sin(vW.z*1.9-time*1.3)*0.35 + sin((vW.x-vW.z)*3.7+time*2.1)*0.15;
@@ -220,7 +1070,7 @@ function buildWorld() {
         vec3 refl = texture2DProj(tDiffuse, uv).rgb;
         vec3 V = normalize(cameraPosition - vW);
         float fres = pow(1.0 - clamp(V.y,0.0,1.0), 2.0);
-        vec3 col = mix(color, refl * 0.42, 0.3 + 0.35*fres) + vec3(0.006)*n;
+        vec3 col = mix(color, refl * reflGain, 0.3 + 0.35*fres) + vec3(shimmerGain)*n;
         float d = distance(cameraPosition, vW);
         col = mix(col, fogColor, 1.0 - exp(-fogDensity*fogDensity*d*d));
         gl_FragColor = vec4(col,1.0);
@@ -229,7 +1079,7 @@ function buildWorld() {
       }`
   };
   water = new Reflector(new THREE.PlaneGeometry(900, 900), {
-    clipBias: 0.003, color: 0x0d0d0e, textureWidth: innerWidth * 0.6 * renderer.getPixelRatio(), textureHeight: innerHeight * 0.6 * renderer.getPixelRatio(), shader: WaterShader });
+    clipBias: 0.003, color: 0x0d0d0e, textureWidth: Math.round(innerWidth * 0.6 * renderer.getPixelRatio()), textureHeight: Math.round(innerHeight * 0.6 * renderer.getPixelRatio()), shader: WaterShader });
   water.rotation.x = -Math.PI / 2; scene.add(water);
 
   // ilhas (bonsai + rochas, exportados do Blender)
@@ -286,12 +1136,70 @@ function buildWorld() {
     scene.add(m); cubes.push(m);
   });
 
-  // cinzas flutuando
-  const N = 900, ap = new Float32Array(N * 3);
+  // cinzas flutuando (partículas redondas suaves)
+  const N = 750, ap = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { ap[i * 3] = rand(-60, 60); ap[i * 3 + 1] = rand(0, 25); ap[i * 3 + 2] = rand(-60, 60); }
   const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(ap, 3));
-  ash = new THREE.Points(ag, new THREE.PointsMaterial({ color: 0xbdbdc4, size: 0.07, transparent: true, opacity: 0.55, depthWrite: false }));
+  ash = new THREE.Points(ag, new THREE.PointsMaterial({ color: 0xc8cad2, map: FX_TEX.softDot, alphaTest: 0.02, size: 0.14, transparent: true, opacity: 0.5, depthWrite: false }));
   scene.add(ash);
+
+  // lantejoulas brancas / pontos brilhantes pairando pelo ar (controlado por range)
+  const MAX_FF = 260;
+  const fPos = new Float32Array(MAX_FF * 3);
+  const fPhase = new Float32Array(MAX_FF);
+  const fScale = new Float32Array(MAX_FF);
+  fireflyData = [];
+  for (let i = 0; i < MAX_FF; i++) {
+    const ox = rand(-28, 28), oy = rand(0.5, 11.5), oz = rand(-28, 28);
+    fPos[i * 3] = ox; fPos[i * 3 + 1] = oy; fPos[i * 3 + 2] = oz;
+    fPhase[i] = rand(0, Math.PI * 2);
+    fScale[i] = rand(0.65, 1.45);
+    fireflyData.push({ ox, oy, oz, sp: rand(0.45, 1.3), ampX: rand(0.4, 1.6), ampY: rand(0.25, 0.9), ph: fPhase[i] });
+  }
+  const fg = new THREE.BufferGeometry();
+  fg.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
+  fg.setAttribute('aPhase', new THREE.BufferAttribute(fPhase, 1));
+  fg.setAttribute('aScale', new THREE.BufferAttribute(fScale, 1));
+  fireflyMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uMap: { value: FX_TEX.firefly },
+      uTime: { value: 0 },
+      uSize: { value: 42 },
+      uOpacity: { value: visualParams.fireflyOpacity },
+    },
+    vertexShader: `
+      attribute float aPhase;
+      attribute float aScale;
+      uniform float uTime;
+      uniform float uSize;
+      varying float vTwinkle;
+      void main() {
+        float tw = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(uTime * 2.8 + aPhase * 3.1), 1.6);
+        vTwinkle = tw;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = clamp(uSize * aScale * (0.75 + 0.45 * tw) / max(1.5, -mv.z), 4.0, 34.0);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform sampler2D uMap;
+      uniform float uOpacity;
+      varying float vTwinkle;
+      void main() {
+        vec4 tex = texture2D(uMap, gl_PointCoord);
+        float a = tex.a * vTwinkle * uOpacity;
+        if (a < 0.015) discard;
+        gl_FragColor = vec4(tex.rgb, a);
+      }`,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    fog: false,
+  });
+  fireflies = new THREE.Points(fg, fireflyMat);
+  fireflies.frustumCulled = false;
+  fireflies.geometry.setDrawRange(0, visualParams.fireflyCount);
+  scene.add(fireflies);
+  applyVisualSettings();
 }
 
 // ============================================================
@@ -428,17 +1336,82 @@ function ripple(x, z, s = 1) {
   m.position.set(x, 0.02, z); m.userData = { t: 0, s }; scene.add(m); ripples.push(m);
 }
 
-// partículas de tinta (preto + vermelho)
+// partículas de tinta + faíscas + auras de habilidade/esquiva
 const inkGeo = new THREE.TetrahedronGeometry(0.06);
-const inkMats = [new THREE.MeshBasicMaterial({ color: 0x050505 }), new THREE.MeshBasicMaterial({ color: 0xb3121b })];
-let inks = [];
-function inkBurst(p, n = 30) {
-  for (let i = 0; i < n; i++) {
-    const m = new THREE.Mesh(inkGeo, inkMats[Math.random() < 0.35 ? 1 : 0]);
-    m.position.copy(p); m.scale.setScalar(rand(0.6, 2));
-    m.userData = { v: new THREE.Vector3(rand(-4, 4), rand(1, 6), rand(-4, 4)), t: 0, life: rand(0.6, 1.2) };
+const inkMats = [
+  new THREE.MeshBasicMaterial({ color: 0x050505 }),
+  new THREE.MeshBasicMaterial({ color: 0xc91622 }),
+  new THREE.MeshBasicMaterial({ color: 0xf4f6ff }),
+];
+let inks = [], fxRings = [], sparks = [];
+function inkBurst(p, n = 30, silver = false) {
+  const count = Math.max(4, Math.round(n * visualParams.burstScale));
+  for (let i = 0; i < count; i++) {
+    const matIdx = silver ? (Math.random() < 0.65 ? 2 : 0) : (Math.random() < 0.38 ? 1 : 0);
+    const m = new THREE.Mesh(inkGeo, inkMats[matIdx]);
+    m.position.copy(p); m.scale.setScalar(rand(0.55, 1.85) * visualParams.sparkScale);
+    m.userData = { v: new THREE.Vector3(rand(-4.2, 4.2), rand(1, 6.2), rand(-4.2, 4.2)), t: 0, life: rand(0.5, 1.1) };
     scene.add(m); inks.push(m);
   }
+  const sparkCount = Math.round((silver ? 8 : 12) * visualParams.burstScale);
+  for (let i = 0; i < sparkCount; i++) {
+    const sm = new THREE.SpriteMaterial({
+      map: FX_TEX.softDot,
+      color: silver ? 0xeaf2ff : (Math.random() < 0.55 ? 0xff4555 : 0xfff0f2),
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false,
+    });
+    const sp = new THREE.Sprite(sm);
+    sp.position.copy(p);
+    const sz = rand(0.14, 0.34) * visualParams.sparkScale;
+    sp.scale.set(sz, sz, 1);
+    sp.userData = { v: new THREE.Vector3(rand(-5.2, 5.2), rand(0.6, 4.8), rand(-5.2, 5.2)), t: 0, life: rand(0.24, 0.55), baseSz: sz };
+    scene.add(sp); sparks.push(sp);
+  }
+}
+
+const slashRingGeo = new THREE.RingGeometry(0.6, 1.0, 44);
+slashRingGeo.rotateX(-Math.PI / 2);
+function spawnFxRing(pos, colorHex, maxScale = 3.2, life = 0.42, tiltX = 0) {
+  if (visualParams.auraIntensity <= 0.22) return;
+  const mat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    transparent: true,
+    opacity: Math.min(0.85, 0.45 * visualParams.auraIntensity),
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+  });
+  const mesh = new THREE.Mesh(slashRingGeo, mat);
+  mesh.position.copy(pos);
+  mesh.rotation.x = tiltX;
+  mesh.scale.setScalar(0.35);
+  mesh.userData = { t: 0, life, maxScale, baseOp: mat.opacity };
+  scene.add(mesh);
+  fxRings.push(mesh);
+}
+
+function spawnDashEcho(pos, face) {
+  if (visualParams.auraIntensity <= 0.25) return;
+  const g = new THREE.SpriteMaterial({
+    map: FX_TEX.firefly,
+    color: 0xdce8ff,
+    transparent: true,
+    opacity: Math.min(0.85, 0.55 * visualParams.auraIntensity),
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+  });
+  const sp = new THREE.Sprite(g);
+  sp.position.set(pos.x, pos.y + 1.0, pos.z);
+  sp.scale.set(0.95, 1.55, 1);
+  sp.userData = { v: new THREE.Vector3(-Math.sin(face) * 1.4, 0.35, -Math.cos(face) * 1.4), t: 0, life: 0.26, baseSz: 1.2 };
+  scene.add(sp);
+  sparks.push(sp);
 }
 
 // ============================================================
@@ -479,13 +1452,15 @@ function extractWeapons() {
     WEAPON_GEO[key] = g;
   }
 }
-let chosen = 'samurai', chosenW = 'katana';
+let chosen = null, chosenW = 'katana';
 
 // silhueta preta com borda de luz da lua (contraluz por ângulo de visão)
 function silhouetteMaterial(color, rim) {
   const m = new THREE.MeshStandardMaterial({ color, roughness: 0.62, flatShading: true });
+  const rimU = { value: rim * visualParams.rimBoost, base: rim };
+  rimUniforms.push(rimU);
   m.onBeforeCompile = sh => {
-    sh.uniforms.rimStrength = { value: rim };
+    sh.uniforms.rimStrength = rimU;
     sh.fragmentShader = 'uniform float rimStrength;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
        float rimF = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.6);
@@ -558,10 +1533,10 @@ class Fighter {
     this.trail = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }));
     this.trail.frustumCulled = false; scene.add(this.trail);
     if (!isPlayer) {
-      const em = new THREE.SpriteMaterial({ color: 0xff2a35, fog: false, depthWrite: false, blending: THREE.AdditiveBlending });
-      this.eye = new THREE.Sprite(em); this.eye.scale.set(0.12, 0.12, 1); scene.add(this.eye);
-      this.warn = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xff2030, fog: false, depthWrite: false, blending: THREE.AdditiveBlending, transparent: true, opacity: 0 }));
-      this.warn.scale.set(0.9, 0.9, 1); scene.add(this.warn);
+      const em = new THREE.SpriteMaterial({ map: FX_TEX.eye, color: 0xff3b48, transparent: true, opacity: 0.95, fog: false, depthWrite: false, blending: THREE.AdditiveBlending });
+      this.eye = new THREE.Sprite(em); this.eye.scale.set(0.24, 0.24, 1); scene.add(this.eye);
+      this.warn = new THREE.Sprite(new THREE.SpriteMaterial({ map: FX_TEX.warn, color: 0xff3546, fog: false, depthWrite: false, blending: THREE.AdditiveBlending, transparent: true, opacity: 0 }));
+      this.warn.scale.set(1.15, 1.15, 1); scene.add(this.warn);
     }
     this.play(isPlayer ? 'idle' : 'guarda_baixa', 0);
   }
@@ -591,26 +1566,34 @@ class Fighter {
       const h = this.bones.head; const p = h ? h.getWorldPosition(new THREE.Vector3()) : this.pos.clone();
       const f = new THREE.Vector3(Math.sin(this.face), 0, Math.cos(this.face));
       this.eye.position.copy(p).addScaledVector(f, 0.14).add(new THREE.Vector3(0, 0.1, 0));
+      const pulse = 0.20 + Math.sin(t * 6 + this.pos.x) * 0.03;
+      this.eye.scale.set(pulse, pulse, 1);
       this.eye.visible = this.state !== 'dead';
     }
     this.updateTrail(dt);
   }
   updateTrail(dt) {
-    const active = this.state === 'attack' || this.state === 'strike';
+    const active = this.state === 'attack' || this.state === 'strike' || (this.isPlayer && dashTimer > 0);
     const bp = this.bladePoints();
     if (active && bp) this.trailPts.unshift({ a: bp[0], b: bp[1], t: 0 });
+    const maxLife = visualParams.trailDuration;
     this.trailPts.forEach(p => p.t += dt);
-    this.trailPts = this.trailPts.filter(p => p.t < 0.16).slice(0, 24);
+    this.trailPts = this.trailPts.filter(p => p.t < maxLife).slice(0, 24);
     const P = this.trail.geometry.attributes.position, Cc = this.trail.geometry.attributes.color;
     const n = this.trailPts.length;
+    const inten = visualParams.trailIntensity;
+    const widthLerp = visualParams.trailWidth;
+    const isDash = this.isPlayer && dashTimer > 0;
     for (let i = 0; i < 24; i++) {
       const p = this.trailPts[Math.min(i, n - 1)];
       if (!p) { P.setXYZ(i * 2, 0, -99, 0); P.setXYZ(i * 2 + 1, 0, -99, 0); continue; }
-      const k = Math.max(0, 1 - p.t / 0.16) * (1 - i / 24);
-      const mid = p.a.clone().lerp(p.b, 0.5);
+      const k = Math.max(0, 1 - p.t / maxLife) * (1 - i / 24) * inten;
+      const mid = p.a.clone().lerp(p.b, widthLerp);
       P.setXYZ(i * 2, p.a.x, p.a.y, p.a.z); P.setXYZ(i * 2 + 1, mid.x, mid.y, mid.z);
-      const c = this.isPlayer ? [0.9 * k, 0.9 * k, 0.95 * k] : [0.85 * k, 0.08 * k, 0.1 * k];
-      Cc.setXYZ(i * 2, ...c); Cc.setXYZ(i * 2 + 1, c[0] * 0.2, c[1] * 0.2, c[2] * 0.2);
+      const c = isDash
+        ? [0.78 * k, 0.90 * k, 1.0 * k]
+        : (this.isPlayer ? [0.92 * k, 0.94 * k, 1.0 * k] : [0.92 * k, 0.12 * k, 0.16 * k]);
+      Cc.setXYZ(i * 2, ...c); Cc.setXYZ(i * 2 + 1, c[0] * 0.16, c[1] * 0.16, c[2] * 0.16);
     }
     P.needsUpdate = true; Cc.needsUpdate = true;
   }
@@ -674,6 +1657,8 @@ renderer.domElement.addEventListener('wheel', e => {
 //  JOGO
 // ============================================================
 let player, enemies = [], score = 0, wave = 0, waveTimer = 2, game = 'title', camMode = 'terceira', spinCd = 0;
+let dashCd = 0, dashTimer = 0, dashEchoAcc = 0;
+const dashDir = new THREE.Vector3();
 let camYaw = 0, camPitch = 0.32, shake = 0;
 const ARENA = 32;
 const camBtn = document.getElementById('camBtn');
@@ -684,22 +1669,122 @@ function setCam(m) {
 }
 camBtn.addEventListener('click', e => { e.stopPropagation(); setCam(camMode === 'terceira' ? 'lateral' : 'terceira'); camBtn.blur(); });
 
+// ============================================================
+//  AJUSTES VISUAIS (4 INPUT RANGE)
+// ============================================================
+const gfxPanel = document.getElementById('gfxPanel');
+const gfxBtn = document.getElementById('gfxBtn');
+const menuGfxBtn = document.getElementById('menuGfxBtn');
+const gfxClose = document.getElementById('gfxClose');
+const rangeMap = [
+  { key: 'graphics', input: document.getElementById('rngGraphics'), out: document.getElementById('valGraphics') },
+  { key: 'lighting', input: document.getElementById('rngLighting'), out: document.getElementById('valLighting') },
+  { key: 'effects', input: document.getElementById('rngEffects'), out: document.getElementById('valEffects') },
+  { key: 'fireflies', input: document.getElementById('rngFireflies'), out: document.getElementById('valFireflies') },
+];
+
+function applyVisualSettings() {
+  visualParams = compute3DVisualParams(visualSettings, Math.min(devicePixelRatio || 1, 1.75));
+  if (!isSoftwareGl) renderer.setPixelRatio(visualParams.pixelRatio);
+  renderer.toneMappingExposure = visualParams.exposure;
+  if (hemiLight) hemiLight.intensity = visualParams.hemiIntensity;
+  if (keyLight) keyLight.intensity = visualParams.keyIntensity;
+  if (rimLight) rimLight.intensity = visualParams.rimIntensity;
+  if (fillLight) fillLight.intensity = visualParams.fillIntensity;
+
+  FOG.setRGB(visualParams.fogLuma, visualParams.fogLuma, visualParams.fogLuma * 1.07);
+  scene.background.setRGB(visualParams.bgLuma, visualParams.bgLuma, visualParams.bgLuma * 1.09);
+  scene.fog.density = visualParams.fogDensity;
+  if (skyMat) skyMat.color.setScalar(visualParams.skyTint);
+  if (capTopMat) capTopMat.color.setRGB(visualParams.bgLuma * 0.9, visualParams.bgLuma * 0.9, visualParams.bgLuma);
+  if (moonMat) moonMat.color.setScalar(visualParams.moonTint);
+  if (moonGlow) moonGlow.scale.set(visualParams.moonGlowScale, visualParams.moonGlowScale, 1);
+  if (water?.material?.uniforms) {
+    water.material.uniforms.fogDensity.value = visualParams.fogDensity;
+    water.material.uniforms.reflGain.value = visualParams.waterReflection;
+    water.material.uniforms.shimmerGain.value = visualParams.waterShimmer;
+  }
+  for (const u of rimUniforms) u.value = u.base * visualParams.rimBoost;
+  if (fireflies && fireflyMat) {
+    fireflies.geometry.setDrawRange(0, visualParams.fireflyCount);
+    fireflies.visible = visualParams.fireflyCount > 0;
+    fireflyMat.uniforms.uOpacity.value = visualParams.fireflyOpacity;
+    fireflyMat.uniforms.uSize.value = visualParams.fireflySize * 155;
+  }
+  for (const item of rangeMap) {
+    item.input.value = String(visualSettings[item.key]);
+    item.out.textContent = `${visualSettings[item.key]}%`;
+  }
+}
+
+function setVisualSettings(partial) {
+  visualSettings = saveVisualSettings({ ...visualSettings, ...partial });
+  applyVisualSettings();
+}
+
+function setGfxOpen(open) {
+  gfxPanel.hidden = !open;
+  gfxBtn.setAttribute('aria-expanded', String(open));
+}
+gfxBtn.addEventListener('click', e => { e.stopPropagation(); setGfxOpen(gfxPanel.hidden); gfxBtn.blur(); });
+menuGfxBtn.addEventListener('click', e => { e.stopPropagation(); setGfxOpen(gfxPanel.hidden); menuGfxBtn.blur(); });
+gfxClose.addEventListener('click', e => { e.stopPropagation(); setGfxOpen(false); gfxClose.blur(); });
+gfxPanel.addEventListener('click', e => e.stopPropagation());
+for (const item of rangeMap) {
+  item.input.addEventListener('input', e => {
+    setVisualSettings({ [item.key]: Number(e.target.value) });
+  });
+}
+
 function banner(t, s) {
   const b = document.getElementById('banner'); b.innerHTML = `${t}<small>${s}</small>`; b.style.opacity = 1;
   clearTimeout(banner.t); banner.t = setTimeout(() => b.style.opacity = 0, 2000);
 }
+let lastHudKey = '';
 function hud() {
+  if (!player) return;
+  const spinTxt = spinCd > 0 ? `giro ${spinCd.toFixed(1)}s` : 'giro pronto (K)';
+  const dashTxt = dashCd > 0 ? `esquiva ${dashCd.toFixed(1)}s` : 'esquiva pronta (A / L)';
+  const key = `${player.hp}|${score}|${wave}|${spinTxt}|${dashTxt}`;
+  if (key === lastHudKey) return;
+  lastHudKey = key;
   document.getElementById('hearts').innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="${i < player.hp ? '' : 'off'}"></i>`).join('');
   document.getElementById('score').textContent = 'PONTOS ' + String(score).padStart(6, '0');
   document.getElementById('wave').textContent = 'ONDA ' + wave;
-  document.getElementById('spinCd').textContent = spinCd > 0 ? `giro em ${spinCd.toFixed(1)}s` : 'giro pronto (K)';
+  document.getElementById('spinCd').textContent = `${spinTxt} · ${dashTxt}`;
+}
+
+function placePlayerOnPedestal() {
+  if (!player || !cubes.length) return;
+  const rock = cubes[0];
+  rock.updateMatrixWorld(true);
+  const topH = cubeTop(rock, rock.position.x, rock.position.z) ?? (rock.position.y + 0.55);
+  player.pos.set(rock.position.x, 0, rock.position.z);
+  player.y = topH;
+  player.vy = 0;
+  player.grounded = true;
+  player.on = rock;
+  player.face = 0; // Olhando para a câmera no menu de seleção
 }
 
 function resetGame() {
   if (player) player.dispose();
   enemies.forEach(e => e.dispose()); enemies = [];
-  player = new Fighter(true, chosen, chosenW); player.pos.set(0, 0, 6); player.face = Math.PI;
-  score = 0; wave = 0; waveTimer = 1.5; spinCd = 0; camYaw = 0;
+  const charKey = chosen || 'samurai';
+  const weaponKey = chosen ? chosenW : 'katana';
+  player = new Fighter(true, charKey, weaponKey);
+  const onMenuPedestal = (game === 'title' || game === 'over');
+  if (onMenuPedestal && cubes.length) {
+    placePlayerOnPedestal();
+  } else {
+    player.pos.set(0, 0, 6);
+    player.face = Math.PI;
+  }
+  const visibleChar = !onMenuPedestal || !!chosen;
+  player.root.visible = visibleChar;
+  player.shadow.visible = visibleChar;
+  score = 0; wave = 0; waveTimer = 1.5; spinCd = 0; dashCd = 0; dashTimer = 0; camYaw = 0;
+  lastHudKey = '';
   hud();
 }
 
@@ -734,14 +1819,53 @@ function moveInput() {
 function startAttack(f, name) {
   f.state = 'attack'; f.st = 0; f.atk = name; f.hits.clear(); f.queued = false;
   f.play(name, 0.08);
+  if (f.isPlayer && name === 'golpe_giro') {
+    spawnFxRing(f.pos.clone().add(new THREE.Vector3(0, 1.05, 0)), 0xe8eefc, 3.4, 0.45);
+  }
+}
+
+function triggerDash(p, mv) {
+  dashCd = 0.85;
+  dashTimer = 0.2;
+  dashEchoAcc = 0;
+  p.inv = Math.max(p.inv, 0.32);
+  if (mv.lengthSq() > 0.01) {
+    dashDir.copy(mv).normalize();
+    p.face = Math.atan2(dashDir.x, dashDir.z);
+  } else {
+    dashDir.set(Math.sin(p.face), 0, Math.cos(p.face));
+  }
+  p.state = 'dash';
+  p.st = 0;
+  p.vel.copy(dashDir).multiplyScalar(18.5);
+  p.play('correr', 0.05, 1.85);
+  if (p.y < 0.15) ripple(p.pos.x, p.pos.z, 1.65);
+  inkBurst(p.pos.clone().add(new THREE.Vector3(0, 0.9, 0)), 10, true);
+  spawnFxRing(p.pos.clone().add(new THREE.Vector3(0, 0.22, 0)), 0xdce6ff, 2.2, 0.34);
+  spawnDashEcho(p.pos, p.face);
 }
 
 function updatePlayer(dt) {
-  const p = player; p.st += dt; p.inv = Math.max(0, p.inv - dt); spinCd = Math.max(0, spinCd - dt);
+  const p = player; p.st += dt; p.inv = Math.max(0, p.inv - dt);
+  spinCd = Math.max(0, spinCd - dt);
+  dashCd = Math.max(0, dashCd - dt);
   if (p.state === 'dead') { p.vel.multiplyScalar(0.9); physics(p, dt); return; }
   const mv = moveInput();
   const running = down('ShiftLeft', 'ShiftRight') || controls.running;
-  if (p.state === 'hurt') { if (p.st > 0.4) p.state = 'idle'; p.vel.multiplyScalar(0.85); }
+  const wantDash = (hit('KeyL', 'KeyF', 'ControlLeft', 'ControlRight')) && dashCd <= 0 && p.state !== 'hurt';
+  if (wantDash) {
+    triggerDash(p, mv);
+  } else if (dashTimer > 0) {
+    dashTimer = Math.max(0, dashTimer - dt);
+    dashEchoAcc += dt;
+    p.vel.copy(dashDir).multiplyScalar(18.5 * (0.55 + 0.45 * (dashTimer / 0.2)));
+    if (dashEchoAcc > 0.055) {
+      dashEchoAcc = 0;
+      spawnDashEcho(p.pos, p.face);
+      if (p.y < 0.15) ripple(p.pos.x, p.pos.z, 0.85);
+    }
+    if (dashTimer <= 0) { p.state = 'idle'; p.vel.multiplyScalar(0.5); }
+  } else if (p.state === 'hurt') { if (p.st > 0.4) p.state = 'idle'; p.vel.multiplyScalar(0.85); }
   else if (p.state === 'attack') {
     const def = ATTACKS[p.atk], dur = p.cur.getClip().duration;
     if (hit('KeyJ') || pressed.Mouse0) p.queued = true;
@@ -757,7 +1881,7 @@ function updatePlayer(dt) {
     const speed = running ? p.cfg.run : p.cfg.walk;
     p.vel.lerp(mv.clone().multiplyScalar(speed), 0.18);
     if (mv.lengthSq()) p.face += angDiff(p.face, Math.atan2(mv.x, mv.z)) * (running ? 0.2 : 0.16);
-    if (hit('Space')) { if (jump(p) && p.jumps === 2) p.play('pular', 0.05); }
+    if (hit('Space')) { if (jump(p) && p.jumps === 2) { p.play('pular', 0.05); spawnFxRing(p.pos.clone().add(new THREE.Vector3(0, 0.1, 0)), 0xdde5f7, 1.5, 0.3); } }
     if (hit('KeyJ') || pressed.Mouse0) { p.combo = 0; startAttack(p, COMBO[0]); }
     else if ((hit('KeyK') || pressed.Mouse2) && spinCd <= 0) { spinCd = 1.4; startAttack(p, 'golpe_giro'); }
     else {
@@ -814,10 +1938,14 @@ function updateEnemy(e, dt) {
   e.cool -= dt;
   if (e.state === 'windup') {
     e.vel.multiplyScalar(0.8); e.face += angDiff(e.face, toP) * 0.1;
-    e.warn.material.opacity = Math.min(1, e.st / 0.45);
+    const wk = Math.min(1, e.st / 0.45);
+    e.warn.material.opacity = wk * (0.75 + 0.25 * visualParams.auraIntensity);
+    const ws = (0.7 + wk * 0.75) * (0.85 + 0.25 * visualParams.sparkScale);
+    e.warn.scale.set(ws, ws, 1);
+    e.warn.material.rotation = e.st * 3.2;
     if (e.st > 0.5) { e.state = 'strike'; e.st = 0; e.cur.timeScale = 1.3; }
   } else if (e.state === 'strike') {
-    e.warn.material.opacity *= 0.85;
+    e.warn.material.opacity *= 0.78;
     const fwd = new THREE.Vector3(Math.sin(e.face), 0, Math.cos(e.face));
     e.vel.copy(fwd.multiplyScalar(e.st < 0.2 ? 2.5 : 0));
     if (!e.didHit && e.st > 0.05 && e.st < 0.25 && d < 2.3 && Math.abs(angDiff(e.face, toP)) < 0.9 && Math.abs(p.y - e.y) < 1.2) { hurtPlayer(e); e.didHit = true; }
@@ -852,6 +1980,20 @@ function updateEnemy(e, dt) {
 // ============================================================
 const camPos = new THREE.Vector3(0, 4, 14), camLook = new THREE.Vector3();
 function updateCamera(dt) {
+  const isPortrait = innerHeight > innerWidth;
+  // No menu de seleção (title / over), enquadra a pedra flutuante em destaque com a Lua e o cenário ao fundo (igual Anexo 2)
+  if ((game === 'title' || game === 'over') && cubes.length) {
+    const rock = cubes[0];
+    const rx = rock.position.x, ry = rock.position.y, rz = rock.position.z;
+    const dist = isPortrait ? 5.1 : 4.6;
+    const tp = new THREE.Vector3(rx + 0.15, ry + 1.55, rz + dist);
+    const tl = new THREE.Vector3(rx - (isPortrait ? 0.36 : 0.18), ry + 1.02, rz - 4.0);
+    camPos.lerp(tp, 1 - Math.pow(0.0008, dt));
+    camLook.lerp(tl, 1 - Math.pow(0.0005, dt));
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+    return;
+  }
   const p = player.pos;
   if (game === 'play') {
     if (camMode === 'terceira') { camYaw -= controls.look.x * dt * 2.2; camPitch = clamp(camPitch + controls.look.y * dt, .05, .75); }
@@ -861,14 +2003,14 @@ function updateCamera(dt) {
   if (camMode === 'terceira') {
     if (hit('KeyQ')) camYaw += 0.4; if (hit('KeyE')) camYaw -= 0.4;
     if (down('KeyQ')) camYaw += dt * 1.6; if (down('KeyE')) camYaw -= dt * 1.6;
-    const dist = camDist;
+    const dist = camDist * (isPortrait ? 1.14 : 1);
     tp = new THREE.Vector3(p.x + Math.sin(camYaw) * dist * Math.cos(camPitch), 1.4 + dist * Math.sin(camPitch) + player.y, p.z + Math.cos(camYaw) * dist * Math.cos(camPitch));
-    tl = new THREE.Vector3(p.x, 1.45 + player.y, p.z).add(new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw)).multiplyScalar(2.5));
+    tl = new THREE.Vector3(p.x, (isPortrait ? 0.72 : 1.45) + player.y, p.z).add(new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw)).multiplyScalar(2.5));
   } else {
     if (down('KeyQ')) sideYaw += dt * 1.6; if (down('KeyE')) sideYaw -= dt * 1.6;
-    const D = sideDist;
+    const D = sideDist * (isPortrait ? 1.15 : 1);
     tp = new THREE.Vector3(p.x + Math.sin(sideYaw) * D * Math.cos(sidePitch), 1.6 + D * Math.sin(sidePitch) + player.y, p.z + Math.cos(sideYaw) * D * Math.cos(sidePitch));
-    tl = new THREE.Vector3(p.x - Math.sin(sideYaw) * 2, 1.6 + player.y, p.z - Math.cos(sideYaw) * 2);
+    tl = new THREE.Vector3(p.x - Math.sin(sideYaw) * 2, (isPortrait ? 0.85 : 1.6) + player.y, p.z - Math.cos(sideYaw) * 2);
   }
   camPos.lerp(tp, 1 - Math.pow(0.0015, dt));
   camLook.lerp(tl, 1 - Math.pow(0.0005, dt));
@@ -880,44 +2022,134 @@ function updateCamera(dt) {
 // ============================================================
 //  LOOP
 // ============================================================
+function syncBodyState() {
+  document.body.dataset.state = game;
+}
 function showOverlay(t, l1, l2, l3, go) {
+  syncBodyState();
   const o = document.getElementById('overlay'); o.hidden = false;
   document.getElementById('ovTitle').textContent = t;
   document.getElementById('ovL1').textContent = l1; document.getElementById('ovL2').textContent = l2;
   document.getElementById('ovL3').textContent = l3; document.getElementById('ovGo').textContent = go;
 }
-function hideOverlay() { document.getElementById('overlay').hidden = true; }
-// escolha de personagem (tela inicial e fim de jogo)
+function hideOverlay() {
+  syncBodyState();
+  document.getElementById('overlay').hidden = true;
+}
+function enterArenaFromMenu() {
+  if (!chosen) pickChar('samurai');
+  game = 'play';
+  hideOverlay();
+  // Posiciona o personagem escolhido em cima da pedra flutuante inicial, pronto para a batalha
+  if (player) {
+    player.root.visible = true;
+    player.shadow.visible = true;
+    if (!player.on) {
+      player.pos.set(0, 0, 6);
+      player.face = Math.PI;
+    } else {
+      player.face = Math.PI;
+    }
+  }
+}
+// escolha de personagem (tela inicial e fim de jogo): pedra começa vazia e o personagem surge em cima ao escolher!
 function refreshPick() {
   document.querySelectorAll('#pick .card[data-char]').forEach(c => c.classList.toggle('sel', c.dataset.char === chosen));
-  document.querySelectorAll('#pick .card[data-weapon]').forEach(c => c.classList.toggle('sel', c.dataset.weapon === chosenW));
-  if (game === 'title' || game === 'over') resetGame();
+  document.querySelectorAll('#pick .card[data-weapon]').forEach(c => c.classList.toggle('sel', !!chosen && c.dataset.weapon === chosenW));
+  const promptEl = document.getElementById('ovPrompt');
+  if (promptEl) promptEl.textContent = chosen ? '' : 'Selecione um guerreiro para surgir na pedra';
+  if (game === 'title' || game === 'over') {
+    resetGame();
+    if (chosen && player) {
+      inkBurst(player.pos.clone().add(new THREE.Vector3(0, player.y + 0.9, 0)), 14, true);
+      spawnFxRing(player.pos.clone().add(new THREE.Vector3(0, player.y + 0.08, 0)), 0xe2e9fb, 1.8, 0.38);
+    }
+  }
 }
-// escolher personagem já sugere a arma dela; a arma pode ser trocada depois
-function pickChar(k) { chosen = k; chosenW = CHARS[k].arma; refreshPick(); }
-function pickWeapon(w) { chosenW = w; refreshPick(); }
+// escolher personagem já sugere a arma dele; a arma pode ser trocada depois
+function pickChar(k) {
+  if (!CHARS[k]) return;
+  chosen = k;
+  chosenW = CHARS[k].arma;
+  refreshPick();
+}
+function pickWeapon(w) {
+  if (!WEAPONS[w]) return;
+  if (!chosen) chosen = 'samurai';
+  chosenW = w;
+  refreshPick();
+}
 document.querySelectorAll('#pick .card').forEach(c => c.addEventListener('click', e => {
   e.stopPropagation();
   if (c.dataset.char) pickChar(c.dataset.char); else pickWeapon(c.dataset.weapon);
   c.blur();
 }));
 function showPick(v) { document.getElementById('pick').hidden = !v; }
-document.getElementById('overlay').addEventListener('click', () => {
-  if (game === 'title') { game = 'play'; hideOverlay(); }
-  else if (game === 'over') { resetGame(); game = 'play'; hideOverlay(); }
+document.getElementById('ovGo').addEventListener('click', e => {
+  e.stopPropagation();
+  if (game === 'title') enterArenaFromMenu();
+  else if (game === 'over') { if (!chosen) chosen = 'samurai'; game = 'play'; resetGame(); hideOverlay(); }
   else if (game === 'pause') { game = 'play'; hideOverlay(); }
 });
 
 function start() {
   document.getElementById('load').remove();
   document.getElementById('hud').hidden = false;
-  extractWeapons(); buildWorld(); resetGame(); setCam('terceira'); pickChar(chosen); showPick(true);
-  showOverlay('SAMURAI ZEN 3D', 'WASD andar · SHIFT correr · ESPAÇO pular (aperte de novo no ar para o pulo duplo) · suba nas pedras, na árvore e nas plataformas', 'J ou clique: combo de 3 golpes (vertical → horizontal → estocada) · K ou botão direito: corte giratório', 'C alterna entre câmera em terceira pessoa e lateral · arraste o mouse (ou Q/E) para girar a câmera · roda do mouse aproxima', PICK_HINT + ' · Toque: analógicos e botões na tela · Controle: A inicia/pula, X ataca, B giro, Y câmera, RB corre, Start pausa; direcional escolhe personagem/arma' );
-  window.__game = { get player() { return player; }, get enemies() { return enemies; }, get state() { return game; }, set state(v) { game = v; }, get cam() { return { yaw: camYaw, pitch: camPitch, dist: camDist, sideYaw, sidePitch, sideDist }; }, step, setCam, scene, water, pickChar, pickWeapon, groundAt, blocked, cubes, get terr() { return terr; }, get trunk() { return trunk; }, pressed, keys, spawnWave, render: () => renderer.render(scene, camera), hideOverlay };
-  renderer.setAnimationLoop(loop);
+  extractWeapons(); buildWorld(); setCam('terceira');
+  const auto = new URLSearchParams(location.search).get('autostart') === '1';
+  if (auto) {
+    chosen = 'samurai';
+    chosenW = CHARS.samurai.arma;
+  }
+  refreshPick();
+  showPick(true);
+  if (cubes.length) {
+    const rock = cubes[0];
+    camPos.set(rock.position.x + 0.15, rock.position.y + 1.55, rock.position.z + 5.0);
+    camLook.set(rock.position.x - 0.3, rock.position.y + 1.02, rock.position.z - 4.0);
+  }
+  showOverlay(
+    'SAMURAI ZEN',
+    '',
+    '',
+    '',
+    'TOQUE PARA INICIAR JORNADA'
+  );
+  if (auto) {
+    enterArenaFromMenu();
+  }
+  window.__game = {
+    get player() { return player; },
+    get enemies() { return enemies; },
+    get chosen() { return chosen; },
+    get chosenW() { return chosenW; },
+    get state() { return game; },
+    set state(v) { game = v; syncBodyState(); },
+    get cam() { return { yaw: camYaw, pitch: camPitch, dist: camDist, sideYaw, sidePitch, sideDist }; },
+    get dashCd() { return dashCd; },
+    get visualSettings() { return { ...visualSettings }; },
+    setVisualSettings,
+    step, setCam, scene, water, pickChar, pickWeapon, groundAt, blocked, cubes,
+    get terr() { return terr; }, get trunk() { return trunk; },
+    pressed, keys, spawnWave, render: () => renderer.render(scene, camera), hideOverlay, enterArenaFromMenu,
+  };
+  if (isSoftwareGl) {
+    const afterDraw = fn => requestAnimationFrame(() => setTimeout(fn, 18));
+    const tick = () => {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      step(dt);
+      renderer.render(scene, camera);
+      afterDraw(tick);
+    };
+    afterDraw(tick);
+  } else {
+    renderer.setAnimationLoop(loop);
+  }
 }
 
+let worldTime = 0;
 function step(dt) {
+  worldTime += dt;
   controls.poll();
   water.material.uniforms.time.value += dt;
   for (const c of cubes) {
@@ -928,10 +2160,46 @@ function step(dt) {
   const ap = ash.geometry.attributes.position;
   for (let i = 0; i < ap.count; i++) { let y = ap.getY(i) - dt * 0.4; if (y < 0) y = 25; ap.setY(i, y); ap.setX(i, ap.getX(i) + Math.sin(y + i) * dt * 0.15); }
   ap.needsUpdate = true; ash.position.set(player.pos.x, 0, player.pos.z);
+
+  if (fireflies && fireflies.visible) {
+    fireflyMat.uniforms.uTime.value = worldTime;
+    const fp = fireflies.geometry.attributes.position;
+    const n = visualParams.fireflyCount;
+    for (let i = 0; i < n; i++) {
+      const d = fireflyData[i];
+      const t = worldTime * d.sp + d.ph;
+      fp.setXYZ(
+        i,
+        d.ox + Math.sin(t) * d.ampX,
+        d.oy + Math.cos(t * 0.85) * d.ampY,
+        d.oz + Math.cos(t * 0.7 + d.ph) * d.ampX
+      );
+    }
+    fp.needsUpdate = true;
+    fireflies.position.set(player.pos.x, 0, player.pos.z);
+  }
+
   for (const r of ripples) { r.userData.t += dt; const k = r.userData.t / 1.3; r.scale.setScalar((0.15 + k * 0.9) * r.userData.s); r.material.opacity = 0.22 * (1 - k); }
   ripples = ripples.filter(r => { if (r.userData.t > 1.3) { scene.remove(r); r.material.dispose(); return false; } return true; });
   for (const m of inks) { const u = m.userData; u.t += dt; u.v.y -= 12 * dt; m.position.addScaledVector(u.v, dt); m.rotation.x += dt * 6; if (m.position.y < 0) { m.position.y = 0; u.v.set(0, 0, 0); } m.scale.multiplyScalar(1 - dt * 0.6); }
   inks = inks.filter(m => { if (m.userData.t > m.userData.life) { scene.remove(m); return false; } return true; });
+  for (const s of sparks) {
+    const u = s.userData; u.t += dt;
+    s.position.addScaledVector(u.v, dt);
+    u.v.multiplyScalar(0.93);
+    const k = clamp(1 - u.t / u.life, 0, 1);
+    s.material.opacity = k * 0.9;
+    const sc = u.baseSz * (0.4 + 0.7 * k);
+    s.scale.set(sc, sc * (s.scale.y > s.scale.x ? 1.55 : 1), 1);
+  }
+  sparks = sparks.filter(s => { if (s.userData.t > s.userData.life) { scene.remove(s); s.material.dispose(); return false; } return true; });
+  for (const r of fxRings) {
+    const u = r.userData; u.t += dt;
+    const k = clamp(u.t / u.life, 0, 1);
+    r.scale.setScalar(lerp(0.35, u.maxScale, 1 - Math.pow(1 - k, 3)));
+    r.material.opacity = u.baseOp * (1 - k);
+  }
+  fxRings = fxRings.filter(r => { if (r.userData.t > r.userData.life) { scene.remove(r); r.material.dispose(); return false; } return true; });
 
   if (game === 'play') {
     if (hit('KeyP', 'Escape')) { game = 'pause'; showOverlay('PAUSA', '', '', '', 'Clique ou pressione P para continuar'); showPick(false); controls.reset(); return; }
@@ -946,14 +2214,25 @@ function step(dt) {
     if (hit('Digit4', 'Numpad4')) pickWeapon('katana');
     if (hit('Digit5', 'Numpad5')) pickWeapon('naginata');
   }
-  if (game === 'title') { if (hit('Enter', 'Space')) { game = 'play'; hideOverlay(); } }
-  else if (game === 'over') { updatePlayer(dt); if (hit('Enter')) { resetGame(); game = 'play'; hideOverlay(); } }
+  if (game === 'title') {
+    if (player && chosen && player.on && player.on.isMesh) {
+      // Mantém o personagem selecionado flutuando suavemente sobre a pedra em destaque no menu
+      player.y = (cubeTop(player.on, player.pos.x, player.pos.z) ?? (player.on.position.y + 0.55));
+      player.face = 0;
+    }
+    if (hit('Enter', 'Space')) { enterArenaFromMenu(); }
+  }
+  else if (game === 'over') { updatePlayer(dt); if (hit('Enter')) { if (!chosen) chosen = 'samurai'; game = 'play'; resetGame(); hideOverlay(); } }
   if (game !== 'pause') {
     for (const e of enemies) updateEnemy(e, dt);
     enemies = enemies.filter(e => { if (e.alpha <= 0) { e.dispose(); return false; } return true; });
     player.sync(dt); enemies.forEach(e => e.sync(dt));
   }
-  if (game === 'play' && player.inv > 0) player.root.visible = Math.floor(player.inv * 18) % 2 === 0; else player.root.visible = true;
+  const showPlayerModel = (game === 'play')
+    ? (player.inv > 0 ? Math.floor(player.inv * 18) % 2 === 0 : true)
+    : ((game === 'title' || game === 'over') ? !!chosen : true);
+  player.root.visible = showPlayerModel;
+  player.shadow.visible = showPlayerModel;
   shake = Math.max(0, shake - dt);
   updateCamera(dt);
   hud();

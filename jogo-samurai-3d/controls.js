@@ -88,7 +88,7 @@ export function createControls({ pressed, state, clearKeyboard }) {
       const buttons = new Set();
       const b = i => !!pad?.buttons[i]?.pressed;
       const playing = state() === 'play';
-      const bindings = playing ? { 0: 'Space', 2: 'KeyJ', 1: 'KeyK', 3: 'KeyC', 9: 'KeyP' }
+      const bindings = playing ? { 0: 'Space', 2: 'KeyJ', 1: 'KeyK', 3: 'KeyC', 4: 'KeyL', 9: 'KeyP' }
         : state() === 'pause' ? { 0: 'Enter', 9: 'KeyP' }
         : { 0: 'Enter', 9: 'Enter', 12: 'Digit1', 13: 'Digit2', 3: 'Digit3', 14: 'Digit4', 15: 'Digit5' };
       // Track physical edges even when unfocused or changing screens.
@@ -105,7 +105,11 @@ export function createControls({ pressed, state, clearKeyboard }) {
       const look = deadzone(axes[2], axes[pad?.mapping !== 'standard' && profile.value === 'alternate' ? 5 : 3]);
       if (b(14) || b(15)) move.x = Number(b(15)) - Number(b(14));
       if (b(12) || b(13)) move.y = Number(b(13)) - Number(b(12));
-      input.move = Math.hypot(touch.move.x, touch.move.y) > 0 ? touch.move : move;
+      const dpadX = Number(held.has('ArrowRight')) - Number(held.has('ArrowLeft'));
+      const dpadY = Number(held.has('ArrowDown')) - Number(held.has('ArrowUp'));
+      const dpadMove = (dpadX || dpadY) ? deadzone(dpadX, dpadY, 0) : { x: 0, y: 0 };
+      const touchMove = Math.hypot(touch.move.x, touch.move.y) > 0 ? touch.move : dpadMove;
+      input.move = Math.hypot(touchMove.x, touchMove.y) > 0 ? touchMove : move;
       input.look = Math.hypot(touch.look.x, touch.look.y) > 0 ? touch.look : look;
       input.running = held.has('ShiftLeft') || b(10) || b(5);
     }

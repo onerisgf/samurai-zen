@@ -5,9 +5,9 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check jogo-samurai-3d/controls.js",
-    "lint": "node --check server.js && node --check jogo-samurai-3d/controls.js",
-    "test": "node --test tools/controls.test.mjs"
+    "build": "node --check server.js && node --check shared/visual-settings.js && node --check jogo-samurai-3d/controls.js && node --check jogo-samurai/controls2d.js",
+    "lint": "node --check server.js && node --check shared/visual-settings.js && node --check jogo-samurai-3d/controls.js && node --check jogo-samurai/controls2d.js",
+    "test": "node --test tools/controls.test.mjs tools/controls2d.test.mjs tools/visual-settings.test.mjs"
   },
   "dependencies": {
     "express": "^5.3.0"
