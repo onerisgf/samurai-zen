@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Samurai Zen 3D</title>
 <style>
   html, body { margin: 0; height: 100%; background: #070707; overflow: hidden; font-family: Georgia, 'Times New Roman', serif; color: #e6e6ea; }
@@ -36,7 +36,45 @@
   #pick .card span { color: #a8a8ae; font-size: 13px; }
   #pick .card.sel { border-color: #c3121c; box-shadow: 0 0 0 1px #c3121c inset; background: rgba(40,8,10,.55); }
   #pick .card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media (max-width: 820px) {
+    #pick { width: calc(100% - 24px); }
+    #pick .row { gap: 8px; }
+    #pick .row small { width: auto; flex: 0 0 76px; }
+    #pick .card { width: auto; flex: 1; min-width: 0; padding: 10px; }
+  }
   #load { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #050505; font-size: 18px; color: #aaa; }
+
+  #padInfo { position: fixed; top: max(76px, env(safe-area-inset-top)); right: 16px; max-width: 55%; font: 11px sans-serif; color: #bbb; z-index: 2; }
+  #padStatus { display: block; }
+  #padProfile { max-width: 100%; background: #222; color: white; }
+  #touchControls { display: none; z-index: 3; position: fixed; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+  .stick, .touch-actions button { pointer-events: auto; touch-action: none; color: #fff; background: #1119; border: 1px solid #ffffff60; }
+  .stick { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); width: clamp(94px, 22vw, 130px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
+  .stick span { position: absolute; top: -22px; font: 11px sans-serif; letter-spacing: .08em; }
+  .stick i { width: 42%; height: 42%; background: #ddd6; border: 1px solid #fff9; border-radius: 50%; pointer-events: none; }
+  #moveStick { left: max(18px, env(safe-area-inset-left)); }
+  #lookStick { right: max(18px, env(safe-area-inset-right)); }
+  .touch-actions { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(184px, calc(env(safe-area-inset-bottom) + 160px)); display: grid; grid-template-columns: repeat(2, 62px); gap: 8px; }
+  .touch-actions button { min-height: 48px; border-radius: 16px; font: bold 12px sans-serif; }
+  .touch-actions button.held { background: #9d1724bb; }
+  #touchToggle { position: fixed; left: max(18px, env(safe-area-inset-left)); top: 110px; z-index: 6; padding: 9px 12px; border: 1px solid #ffffff60; border-radius: 6px; background: #111c; color: white; }
+  html.touch-mode #touchControls:not([hidden]) { display: block; }
+  html.touch-mode #help { display: none; }
+  html.touch-mode #camBtn { bottom: auto; top: 110px; right: 14px; padding: 8px; font-size: 12px; }
+  #overlay { z-index: 4; }
+  #load { z-index: 7; }
+  @media (any-pointer: coarse), (max-width: 820px) {
+    #help { display: none; }
+    #camBtn { bottom: auto; top: 110px; right: 14px; padding: 8px; font-size: 12px; }
+    #overlay { overflow-y: auto; justify-content: safe center; padding: 12px; box-sizing: border-box; }
+    #overlay .sun { width: 44px; height: 44px; margin-bottom: 10px; flex-shrink: 0; }
+    #overlay h1 { font-size: 26px; margin-bottom: 8px; }
+    #overlay p { font-size: 12px; }
+    #pick { margin-top: 8px; }
+    #pick .card b { font-size: 15px; }
+    #pick .card span { font-size: 11px; }
+    #padInfo { top: 82px; }
+  }
 </style>
 </head>
 <body>
@@ -50,6 +88,13 @@
   <div id="help">WASD andar · SHIFT correr · ESPAÇO pular (2x no ar = pulo duplo) · J combo (3 golpes) · K giro · arraste o mouse para girar a câmera · roda do mouse aproxima · P pausa</div>
   <button id="camBtn">Câmera: terceira pessoa (C)</button>
 </div>
+<div id="padInfo"><span id="padStatus"></span><select id="padProfile" aria-label="Perfil do controle genérico" hidden><option value="standard">Genérico: câmera nos eixos 3/4</option><option value="alternate">Genérico: câmera nos eixos 3/6</option></select></div>
+<button id="touchToggle" type="button" aria-pressed="false">Toque: ativar</button>
+<div id="touchControls" hidden aria-label="Controles por toque">
+  <div class="stick" id="moveStick" data-stick="move" aria-label="Analógico de movimento"><span>MOVER</span><i></i></div>
+  <div class="stick" id="lookStick" data-stick="look" aria-label="Analógico da câmera"><span>CÂMERA</span><i></i></div>
+  <div class="touch-actions"><button data-action="KeyJ">Atacar</button><button data-action="Space">Pular</button><button data-action="KeyK">Giro</button><button data-action="ShiftLeft">Correr</button><button data-action="KeyP">Pausa</button></div>
+</div>
 <div id="overlay" hidden>
   <div class="sun"></div>
   <h1 id="ovTitle">SAMURAI ZEN 3D</h1>
@@ -60,10 +105,11 @@
     <div class="row"><small>Personagem</small>
       <button class="card" data-char="samurai"><b>Samurai</b><span>firme · tecla 1</span></button>
       <button class="card" data-char="guerreira"><b>Guerreira</b><span>ágil e mais rápida · tecla 2</span></button>
+      <button class="card" data-char="kabuto"><b>Kabuto</b><span>armadura e naginata · tecla 3</span></button>
     </div>
     <div class="row"><small>Arma</small>
-      <button class="card" data-weapon="katana"><b>Katana</b><span>curta e precisa · tecla 3</span></button>
-      <button class="card" data-weapon="naginata"><b>Naginata</b><span>alcance longo · tecla 4</span></button>
+      <button class="card" data-weapon="katana"><b>Katana</b><span>curta e precisa · tecla 4</span></button>
+      <button class="card" data-weapon="naginata"><b>Naginata</b><span>alcance longo · tecla 5</span></button>
     </div>
   </div>
   <p class="go" id="ovGo">Clique ou pressione ENTER para começar</p>
@@ -76,6 +122,7 @@
 } }
 </script>
 <script type="module">
+import { createControls } from "./controls.js?v=2";
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -121,6 +168,7 @@ gltfLoader.load('assets/ilha.gltf.json', g => A.ilha = g);
 gltfLoader.load('assets/montanha.gltf.json', g => A.montanha = g);
 gltfLoader.load('assets/samurai.gltf.json', g => A.samurai = g);
 gltfLoader.load('assets/guerreira.gltf.json', g => A.guerreira = g);
+gltfLoader.load('assets/kabuto.gltf.json', g => A.kabuto = g);
 A.ceu = texLoader.load('assets/ceu.png');
 A.lua = texLoader.load('assets/lua.png');
 manager.onLoad = start;
@@ -211,23 +259,30 @@ function buildWorld() {
     m.scale.set(rand(1.6, 2.6), rand(1.4, 2.6), rand(1.6, 2.4)); m.rotation.y = rand(0, 6.28); scene.add(m);
   }
 
-  // cubos flutuantes (pedestais de ardósia facetada)
-  const cg = new THREE.BoxGeometry(3.4, 1.35, 3.4, 4, 2, 4).toNonIndexed();
-  const pos = cg.attributes.position;
-  const jit = new Map();
-  for (let i = 0; i < pos.count; i++) {
-    const k = `${pos.getX(i).toFixed(2)},${pos.getY(i).toFixed(2)},${pos.getZ(i).toFixed(2)}`;
-    if (!jit.has(k)) jit.set(k, [rand(-0.05, 0.05), rand(-0.04, 0.04), rand(-0.05, 0.05)]);
-    const j = jit.get(k); pos.setXYZ(i, pos.getX(i) + j[0], pos.getY(i) + j[1], pos.getZ(i) + j[2]);
-  }
-  cg.computeVertexNormals();
-  const cm = new THREE.MeshStandardMaterial({ color: 0x2b2b2e, roughness: 0.6, metalness: 0.05, flatShading: true });
-  // escada de cubos até a copa do bonsai + plataformas pela arena (x, y, z, escala)
-  [[9, 2.0, -16, 0.8], [13.5, 3.9, -22, 0.8], [8.5, 5.8, -28.5, 0.8], [3.5, 7.4, -33, 0.75],
-   [-13, 2.1, 6, 0.8], [-17.5, 4.0, 0.5, 0.8], [-12, 5.9, -5, 0.75],
-   [19, 2.2, 9, 0.85], [24, 4.1, 3, 0.8], [-34, 6, -30, 1.2], [6, 9, -46, 1.4]].forEach(([x, y, z, s]) => {
-    const m = new THREE.Mesh(cg, cm); m.position.set(x, y, z); m.scale.setScalar(s);
-    m.userData = { y, ph: rand(0, 6), sp: rand(0.12, 0.22), half: 1.7 * s, top: 0.675 * s, dPos: new THREE.Vector3(), dRot: 0 };
+  // A própria base rochosa do bonsai, invertida: base plana em cima,
+  // aglomerado de pedras facetadas pendendo abaixo, como na referência.
+  let sourceRock;
+  isl.traverse(o => { if (o.isMesh && o.userData.kind === 'rock') sourceRock = o; });
+  const cg = sourceRock.geometry.clone();
+  cg.rotateX(Math.PI);
+  cg.computeBoundingBox();
+  const rockSize = cg.boundingBox.getSize(new THREE.Vector3());
+  const rockCenter = cg.boundingBox.getCenter(new THREE.Vector3());
+  cg.translate(-rockCenter.x, -cg.boundingBox.max.y, -rockCenter.z);
+  cg.scale(3.4 / rockSize.x, 1.8 / rockSize.y, 3.4 / rockSize.z);
+  cg.translate(0, 0.675, 0); // preserva a altura dos saltos já montados
+  cg.computeBoundingBox(); cg.computeBoundingSphere();
+  const cm = sourceRock.material;
+  platformSurface = new THREE.Mesh(cg, cm);
+  platformSurface.updateMatrixWorld(true);
+  // Escada até a copa e plataformas da arena (x, y, z, escala, escala horizontal opcional).
+  [[9, 2.0, -16, 0.8, 1.4], [13.5, 3.9, -22, 0.8], [8.5, 5.8, -28.5, 0.8, 1.45], [3.5, 7.4, -33, 0.75],
+   [-13, 2.1, 6, 0.8, 1.35], [-17.5, 4.0, 0.5, 0.8], [-12, 5.9, -5, 0.75, 1.4],
+   [19, 2.2, 9, 0.85, 1.5], [24, 4.1, 3, 0.8], [-34, 6, -30, 1.2], [6, 9, -46, 1.4]].forEach(([x, y, z, s, footprint = s]) => {
+    const m = new THREE.Mesh(cg, cm);
+    m.position.set(x, y, z);
+    m.scale.set(footprint, s, footprint);
+    m.userData = { y, ph: rand(0, 6), sp: rand(0.12, 0.22), half: 1.7 * footprint, dPos: new THREE.Vector3(), dRot: 0 };
     scene.add(m); cubes.push(m);
   });
 
@@ -240,10 +295,13 @@ function buildWorld() {
 }
 
 // ============================================================
-//  TERRENO: superfícies onde dá para pisar (pedras, copas, cubos)
+//  TERRENO: superfícies onde dá para pisar (pedras, copas, plataformas)
 // ============================================================
 const CELL = 0.25, STEP = 0.45, BODY = 1.6;
 let terr = null, trunk = null;
+let platformSurface;
+const platformRay = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+const platformHits = [];
 function buildTerrain(group) {
   group.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(group);
@@ -299,8 +357,14 @@ function cellLayers(x, z) {
 }
 function cubeTop(c, x, z) {
   const u = c.userData, dx = x - c.position.x, dz = z - c.position.z;
-  const r = -c.rotation.y, lx = dx * Math.cos(r) - dz * Math.sin(r), lz = dx * Math.sin(r) + dz * Math.cos(r);
-  return (Math.abs(lx) <= u.half && Math.abs(lz) <= u.half) ? c.position.y + u.top : null;
+  const r = c.rotation.y, lx = dx * Math.cos(r) - dz * Math.sin(r), lz = dx * Math.sin(r) + dz * Math.cos(r);
+  if (Math.abs(lx) > u.half || Math.abs(lz) > u.half) return null;
+  // Consulta a malha no espaço local para não criar chão invisível nas bordas.
+  platformRay.ray.origin.set(lx / c.scale.x, 2, lz / c.scale.z);
+  platformHits.length = 0;
+  platformRay.intersectObject(platformSurface, false, platformHits);
+  const hit = platformHits.find(h => h.face.normal.y > 0.35);
+  return hit ? c.position.y + hit.point.y * c.scale.y : null;
 }
 // chão mais alto alcançável a partir da altura y (água = 0)
 function groundAt(x, z, y) {
@@ -387,10 +451,13 @@ const ATTACKS = {
   golpe_giro:       { from: 0.14, to: 0.56, reach: 2.6, arc: 7.0, lunge: 0.5 },
 };
 const COMBO = ['golpe_vertical', 'golpe_horizontal', 'golpe_estocada'];
+const PICK_HINT = 'Escolha o personagem (1 / 2 / 3) e a arma (4 / 5)';
 // personagens jogáveis (modelos e animações do Blender)
 const CHARS = {
-  samurai:   { asset: 'samurai',   nome: 'Samurai',   arma: 'katana',   walk: 3.4, run: 7.2 },
-  guerreira: { asset: 'guerreira', nome: 'Guerreira', arma: 'naginata', walk: 3.6, run: 7.6 },
+  samurai:   { asset: 'samurai',   nome: 'Samurai',   artigo: 'O', arma: 'katana',   walk: 3.4, run: 7.2 },
+  guerreira: { asset: 'guerreira', nome: 'Guerreira', artigo: 'A', arma: 'naginata', walk: 3.6, run: 7.6 },
+  kabuto:    { asset: 'kabuto',    nome: 'Kabuto',    artigo: 'O', arma: 'naginata', walk: 3.4, run: 7.2,
+    naginata: { mesh: 'KABUTO_NAGINATA', tip: [1.08, 0.51] }, armorColors: true },
 };
 // armas encaixáveis no osso "katana" (a empunhadura) de qualquer personagem
 const WEAPONS = {
@@ -434,19 +501,35 @@ class Fighter {
     this.wcfg = WEAPONS[weaponKey];
     const model = A[this.cfg.asset];
     this.root = SkeletonUtils.clone(model.scene);
+    const nativeWeapon = this.cfg.naginata && this.root.getObjectByName(this.cfg.naginata.mesh);
+    if (nativeWeapon) {
+      nativeWeapon.visible = weaponKey === 'naginata';
+      if (nativeWeapon.visible) this.wcfg = { ...this.wcfg, tip: this.cfg.naginata.tip };
+    }
+    const rim = isPlayer ? 0.55 : 0.32;
+    const silhouette = isPlayer ? 0x050505 : 0x0b0b0c;
+    const armorMaterials = new Map();
     this.root.traverse(o => {
       if (o.isMesh) {
-        o.material = silhouetteMaterial(isPlayer ? 0x050505 : 0x0b0b0c, isPlayer ? 0.55 : 0.32);
+        if (this.cfg.armorColors) {
+          const source = o.material;
+          if (!armorMaterials.has(source)) {
+            armorMaterials.set(source, silhouetteMaterial(source.color.clone().multiplyScalar(0.40), rim));
+          }
+          o.material = armorMaterials.get(source);
+        } else {
+          o.material = silhouetteMaterial(silhouette, rim);
+        }
         o.frustumCulled = false;
         if (o.name.includes('KASA')) o.visible = !isPlayer;
-        if (o.name.includes('KATANA') || o.name.includes('NAGINATA')) o.visible = false; // a arma vem à parte
+        if (!nativeWeapon && (o.name.includes('KATANA') || o.name.includes('NAGINATA'))) o.visible = false;
       }
     });
     this.bones = {};
     this.root.traverse(o => { if (o.isBone) this.bones[o.name] = o; });
     // encaixa a arma escolhida na empunhadura
-    if (WEAPON_GEO[weaponKey] && this.bones.katana) {
-      const w = new THREE.Mesh(WEAPON_GEO[weaponKey], silhouetteMaterial(isPlayer ? 0x050505 : 0x0b0b0c, isPlayer ? 0.55 : 0.32));
+    if (!nativeWeapon?.visible && WEAPON_GEO[weaponKey] && this.bones.katana) {
+      const w = new THREE.Mesh(WEAPON_GEO[weaponKey], silhouetteMaterial(silhouette, rim));
       w.frustumCulled = false; this.bones.katana.add(w); this.weapon = w;
     }
     this.mixer = new THREE.AnimationMixer(this.root);
@@ -545,15 +628,20 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys[e.code] = false);
 const down = (...c) => c.some(k => keys[k]);
 const hit = (...c) => c.some(k => pressed[k]);
+const controls = createControls({ pressed, state: () => game, clearKeyboard: () => {
+  for (const k in keys) delete keys[k];
+  for (const k in pressed) delete pressed[k];
+  drag = null;
+} });
 // mouse: arrastar (botão esquerdo ou direito) gira a câmera; clique rápido sem arrastar ataca
 let drag = null;
 renderer.domElement.addEventListener('pointerdown', e => {
-  if (game !== 'play') return;
+  if (game !== 'play' || e.pointerType === 'touch') return;
   drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, button: e.button, moved: false, id: e.pointerId };
   try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) {}
 });
 renderer.domElement.addEventListener('pointermove', e => {
-  if (!drag) return;
+  if (!drag || drag.id !== e.pointerId) return;
   const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly;
   if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true;
   if (drag.moved) {
@@ -563,7 +651,7 @@ renderer.domElement.addEventListener('pointermove', e => {
   drag.lx = e.clientX; drag.ly = e.clientY;
 });
 const endDrag = e => {
-  if (!drag) return;
+  if (!drag || drag.id !== e.pointerId) return;
   if (!drag.moved && game === 'play') {
     if (drag.button === 0) pressed.Mouse0 = true;
     if (drag.button === 2) pressed.Mouse2 = true;
@@ -636,9 +724,9 @@ function keepInArena(p) {
 function moveInput() {
   let ix = (down('KeyD', 'ArrowRight') ? 1 : 0) - (down('KeyA', 'ArrowLeft') ? 1 : 0);
   let iz = (down('KeyS', 'ArrowDown') ? 1 : 0) - (down('KeyW', 'ArrowUp') ? 1 : 0);
-  const v = new THREE.Vector3(ix, 0, iz);
+  const v = new THREE.Vector3(ix + controls.move.x, 0, iz + controls.move.y);
   if (v.lengthSq() === 0) return v;
-  v.normalize();
+  if (v.lengthSq() > 1) v.normalize();
   v.applyAxisAngle(new THREE.Vector3(0, 1, 0), camMode === 'terceira' ? camYaw : sideYaw);
   return v;
 }
@@ -652,7 +740,7 @@ function updatePlayer(dt) {
   const p = player; p.st += dt; p.inv = Math.max(0, p.inv - dt); spinCd = Math.max(0, spinCd - dt);
   if (p.state === 'dead') { p.vel.multiplyScalar(0.9); physics(p, dt); return; }
   const mv = moveInput();
-  const running = down('ShiftLeft', 'ShiftRight');
+  const running = down('ShiftLeft', 'ShiftRight') || controls.running;
   if (p.state === 'hurt') { if (p.st > 0.4) p.state = 'idle'; p.vel.multiplyScalar(0.85); }
   else if (p.state === 'attack') {
     const def = ATTACKS[p.atk], dur = p.cur.getClip().duration;
@@ -709,7 +797,7 @@ function hurtPlayer(from) {
   const dx = p.pos.x - from.pos.x, dz = p.pos.z - from.pos.z, d = Math.hypot(dx, dz) || 1;
   p.vel.set(dx / d * 5, 0, dz / d * 5);
   inkBurst(p.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), 16);
-  if (p.hp <= 0) { p.state = 'dead'; p.play('morte', 0.1); game = 'over'; setTimeout(() => { showOverlay(chosen === 'guerreira' ? 'A GUERREIRA CAIU' : 'O SAMURAI CAIU', `Pontos: ${score} · Onda ${wave}`, 'Escolha quem vai lutar (1 / 2) e com qual arma (3 / 4):', '', 'Clique ou pressione ENTER para lutar de novo'); showPick(true); }, 1400); }
+  if (p.hp <= 0) { p.state = 'dead'; p.play('morte', 0.1); game = 'over'; setTimeout(() => { showOverlay(`${p.cfg.artigo} ${p.cfg.nome.toUpperCase()} CAIU`, `Pontos: ${score} · Onda ${wave}`, PICK_HINT, '', 'Clique ou pressione ENTER para lutar de novo'); showPick(true); }, 1400); }
   else { p.state = 'hurt'; p.st = 0; p.play('dano', 0.05); }
   hud();
 }
@@ -742,7 +830,7 @@ function updateEnemy(e, dt) {
     want.addScaledVector(sep, 1.6);
     e.vel.lerp(want, 0.08);
     e.face += angDiff(e.face, toP) * 0.12;
-    // pulo: jogador acima (pedras, árvore, cubos) ou caminho bloqueado
+    // pulo: jogador acima (pedras, árvore, plataformas) ou caminho bloqueado
     const dyP = p.y - e.y;
     if (e.grounded && ((dyP > 0.7 && d < 6.5) || e.stuck > 0.25)) jump(e);
     else if (!e.grounded && e.jumps === 1 && e.vy < 1.5 && dyP > 0.5 && d < 6.5) jump(e);
@@ -765,6 +853,10 @@ function updateEnemy(e, dt) {
 const camPos = new THREE.Vector3(0, 4, 14), camLook = new THREE.Vector3();
 function updateCamera(dt) {
   const p = player.pos;
+  if (game === 'play') {
+    if (camMode === 'terceira') { camYaw -= controls.look.x * dt * 2.2; camPitch = clamp(camPitch + controls.look.y * dt, .05, .75); }
+    else { sideYaw -= controls.look.x * dt * 2.2; sidePitch = clamp(sidePitch + controls.look.y * dt, .02, .6); }
+  }
   let tp, tl;
   if (camMode === 'terceira') {
     if (hit('KeyQ')) camYaw += 0.4; if (hit('KeyE')) camYaw -= 0.4;
@@ -820,12 +912,13 @@ function start() {
   document.getElementById('load').remove();
   document.getElementById('hud').hidden = false;
   extractWeapons(); buildWorld(); resetGame(); setCam('terceira'); pickChar(chosen); showPick(true);
-  showOverlay('SAMURAI ZEN 3D', 'WASD andar · SHIFT correr · ESPAÇO pular (aperte de novo no ar para o pulo duplo) · suba nas pedras, na árvore e nos cubos', 'J ou clique: combo de 3 golpes (vertical → horizontal → estocada) · K ou botão direito: corte giratório', 'C alterna entre câmera em terceira pessoa e lateral · arraste o mouse (ou Q/E) para girar a câmera · roda do mouse aproxima', 'Escolha o personagem (1 / 2) e a arma (3 / 4), depois clique ou pressione ENTER');
+  showOverlay('SAMURAI ZEN 3D', 'WASD andar · SHIFT correr · ESPAÇO pular (aperte de novo no ar para o pulo duplo) · suba nas pedras, na árvore e nas plataformas', 'J ou clique: combo de 3 golpes (vertical → horizontal → estocada) · K ou botão direito: corte giratório', 'C alterna entre câmera em terceira pessoa e lateral · arraste o mouse (ou Q/E) para girar a câmera · roda do mouse aproxima', PICK_HINT + ' · Toque: analógicos e botões na tela · Controle: A inicia/pula, X ataca, B giro, Y câmera, RB corre, Start pausa; direcional escolhe personagem/arma' );
   window.__game = { get player() { return player; }, get enemies() { return enemies; }, get state() { return game; }, set state(v) { game = v; }, get cam() { return { yaw: camYaw, pitch: camPitch, dist: camDist, sideYaw, sidePitch, sideDist }; }, step, setCam, scene, water, pickChar, pickWeapon, groundAt, blocked, cubes, get terr() { return terr; }, get trunk() { return trunk; }, pressed, keys, spawnWave, render: () => renderer.render(scene, camera), hideOverlay };
   renderer.setAnimationLoop(loop);
 }
 
 function step(dt) {
+  controls.poll();
   water.material.uniforms.time.value += dt;
   for (const c of cubes) {
     const u = c.userData, oy = c.position.y, or = c.rotation.y;
@@ -841,7 +934,7 @@ function step(dt) {
   inks = inks.filter(m => { if (m.userData.t > m.userData.life) { scene.remove(m); return false; } return true; });
 
   if (game === 'play') {
-    if (hit('KeyP', 'Escape')) { game = 'pause'; showOverlay('PAUSA', '', '', '', 'Clique ou pressione P para continuar'); showPick(false); }
+    if (hit('KeyP', 'Escape')) { game = 'pause'; showOverlay('PAUSA', '', '', '', 'Clique ou pressione P para continuar'); showPick(false); controls.reset(); return; }
     if (hit('KeyC')) setCam(camMode === 'terceira' ? 'lateral' : 'terceira');
     updatePlayer(dt);
     if (enemies.filter(e => e.state !== 'dead').length === 0) { waveTimer -= dt; if (waveTimer <= 0) { spawnWave(); waveTimer = 3; } }
@@ -849,8 +942,9 @@ function step(dt) {
   if (game === 'title' || game === 'over') {
     if (hit('Digit1', 'Numpad1')) pickChar('samurai');
     if (hit('Digit2', 'Numpad2')) pickChar('guerreira');
-    if (hit('Digit3', 'Numpad3')) pickWeapon('katana');
-    if (hit('Digit4', 'Numpad4')) pickWeapon('naginata');
+    if (hit('Digit3', 'Numpad3')) pickChar('kabuto');
+    if (hit('Digit4', 'Numpad4')) pickWeapon('katana');
+    if (hit('Digit5', 'Numpad5')) pickWeapon('naginata');
   }
   if (game === 'title') { if (hit('Enter', 'Space')) { game = 'play'; hideOverlay(); } }
   else if (game === 'over') { updatePlayer(dt); if (hit('Enter')) { resetGame(); game = 'play'; hideOverlay(); } }

@@ -3,7 +3,7 @@
 Cenário low poly noturno (bonsai sobre rochas, lua cheia, lago espelhado e névoa) feito no Blender, e dois jogos construídos sobre ele:
 
 - **Samurai Zen 2D**: beat 'em up 2.5D em HTML5 Canvas, com camadas do cenário em parallax.
-- **Samurai Zen 3D**: jogo de ação em Three.js. Tem dois personagens modelados e animados no Blender, duas armas, duas câmeras, pulo duplo e plataformas.
+- **Samurai Zen 3D**: jogo de ação em Three.js. Tem três personagens modelados e animados no Blender, duas armas, duas câmeras, pulo duplo e plataformas.
 
 Estética: tudo em tons de cinza, silhuetas pretas com contraluz da lua e vermelho só como acento (vidas, olhos dos inimigos, aviso de golpe).
 
@@ -32,7 +32,26 @@ O 3D carrega o Three.js 0.170.0 do CDN jsDelivr, então precisa de internet.
 | Alternar câmera (terceira pessoa / lateral) | C ou o botão no canto |
 | Girar a câmera / zoom | arrastar o mouse ou Q/E / roda do mouse |
 | Pausa | P ou ESC |
-| Tela inicial: personagem / arma | 1-2 / 3-4 |
+| Tela inicial: personagem / arma | 1–3 / 4–5 |
+
+No celular (3D), aparecem dois analógicos: esquerdo para movimento proporcional e direito para girar a câmera. Os botões Atacar, Pular (toque novamente para pulo duplo), Giro, Correr (segurar) e Pausa aceitam uso simultâneo com os analógicos.
+
+Controles USB ou Bluetooth (3D): pareie/conecte no sistema e pressione um botão com a página aberta. O jogo detecta o controle pela Gamepad API do navegador; use HTTPS ou localhost. Xbox e controles reconhecidos com mapeamento padrão usam:
+
+| Ação | Controle |
+|---|---|
+| Movimento / câmera | Analógico esquerdo / direito |
+| Pulo / ataque / giro | A / X / B |
+| Alternar câmera | Y |
+| Correr | Segurar RB ou clique do analógico esquerdo |
+| Iniciar / continuar | A ou Start |
+| Pausa | Start |
+| Personagem na seleção | Direcional cima: Samurai, baixo: Guerreira, Y: Kabuto |
+| Arma na seleção | Direcional esquerda: Katana, direita: Naginata |
+
+Controles genéricos sem mapeamento do navegador usam os índices padrão como fallback; o seletor exibido permite alternar o eixo vertical da câmera entre 4 e 6. Outros layouts proprietários podem exigir configuração no sistema. Bluetooth depende do pareamento e da exposição do dispositivo pelo navegador, sem pareamento dentro do jogo. Desconexão, cancelamento de toque e perda de foco zeram os movimentos.
+
+Verificação automatizada da entrada: `node --test tools/controls.test.mjs` (zona morta, intensidade, botões por pressionamento, menus, desconexão, foco e multitoque simulado).
 
 No 2D: setas ou WASD para andar (↑/↓ mudam a profundidade), ESPAÇO pula, J ataca (apertar de novo faz o combo) e P pausa.
 
@@ -46,6 +65,7 @@ jogo-samurai-3d/              jogo 3D (index.html autocontido + assets/)
   assets/ceu.png, lua.png     céu e lua renderizados no Blender
 personagem-samurai.blend      samurai: malha, esqueleto, 11 animações, katana e chapéu (KASA)
 personagem-2.blend            guerreira: malha (vinda de STL), esqueleto, 11 animações, naginata
+kabuto-low-poly.blend         Kabuto jogável: malha reduzida do GLB, rig e 11 animações da guerreira
 cenario-bonsai-lua-low-poly*.blend / *.png   cenário de render (original e invertido)
 cenario-bonsai-lua-low-poly-impressao*.blend / *.stl   versões para impressão 3D (174 x 91 x 156 mm)
 tools/glb2json.py             converte .glb → .gltf.json
